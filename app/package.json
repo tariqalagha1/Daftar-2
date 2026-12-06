@@ -1,0 +1,26 @@
+{
+  "name": "daftar2",
+  "productName": "Daftar 2",
+  "private": true,
+  "version": "1.0.0",
+  "description": "دفتر | Daftar — invoices, stock, customers and reports",
+  "author": "Daftar",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/prerender.mjs",
+    "preview": "vite preview",
+    "desktop": "npm run build && npm run build:win",
+    "app": "node scripts/open-desktop.mjs",
+    "build:win": "node scripts/package-win.mjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "vite": "^5.4.0"
+  }
+}

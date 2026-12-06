@@ -1,0 +1,22 @@
+{
+  "name": "daftar2-auth",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Daftar authentication and tenancy API — email-first auth, PostgreSQL, Brevo SMTP",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node scripts/migrate.mjs",
+    "test": "node test/e2e.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1",
+    "nodemailer": "^6.9.16"
+  }
+}

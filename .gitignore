@@ -1,0 +1,21 @@
+node_modules/
+dist/
+release/
+app-auth/data/
+.env
+.env.local
+*.log
+.DS_Store
+*.dmg
+# Tooling / session artifacts copied over from the original working folder.
+# They are not application source and must not enter version control.
+investigation.cany
+capture/
+checks/
+attachments/
+inbox/
+craft.json
+feed.json
+transcript.json
+usage.json
+build-activity.log
