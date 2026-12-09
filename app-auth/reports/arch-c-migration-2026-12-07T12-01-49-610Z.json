@@ -1,0 +1,716 @@
+{
+  "database": "/tmp/d2/mig6.sqlite",
+  "generatedAt": "2026-12-07T12:01:49.497Z",
+  "dryRun": false,
+  "companies": [
+    {
+      "id": "41ef2a89-a60a-44bb-8cca-1a25e12103da",
+      "name": "شركة Tariq",
+      "entities": {
+        "accounts": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "customers": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "suppliers": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "products": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "invoices": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "purchases": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "receipts": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "Journal-Entry-Lines": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        }
+      },
+      "quarantined": [],
+      "reconcile": {
+        "invoices": 0,
+        "invoiceTotal": 0,
+        "invoiceVat": 0,
+        "invoicePaid": 0,
+        "payments": 0,
+        "paymentsTotal": 0,
+        "invoicePaidMismatches": 0,
+        "invoiceTotalDrift": 0,
+        "journalEntries": 0,
+        "journalPosted": 0,
+        "journalDebit": 0,
+        "journalCredit": 0,
+        "journalBalanced": true,
+        "unbalancedEntries": 0
+      },
+      "invoicesSettled": 0
+    },
+    {
+      "id": "dd8cbf64-ee03-4188-b134-72d80f5d13a3",
+      "name": "شركة الفاتورة",
+      "entities": {
+        "accounts": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "customers": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "suppliers": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "products": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "invoices": {
+          "source": 1,
+          "migrated": 1,
+          "quarantined": 0
+        },
+        "purchases": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "receipts": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "Journal-Entry-Lines": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        }
+      },
+      "quarantined": [],
+      "reconcile": {
+        "invoices": 1,
+        "invoiceTotal": 1150,
+        "invoiceVat": 0,
+        "invoicePaid": 0,
+        "payments": 0,
+        "paymentsTotal": 0,
+        "invoicePaidMismatches": 0,
+        "invoiceTotalDrift": 0,
+        "journalEntries": 0,
+        "journalPosted": 0,
+        "journalDebit": 0,
+        "journalCredit": 0,
+        "journalBalanced": true,
+        "unbalancedEntries": 0
+      },
+      "invoicesSettled": 1
+    },
+    {
+      "id": "1b00fa40-28f1-438c-b135-6bbb5904fe9d",
+      "name": "Second Co",
+      "entities": {
+        "accounts": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "customers": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "suppliers": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "products": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "invoices": {
+          "source": 1,
+          "migrated": 1,
+          "quarantined": 0
+        },
+        "purchases": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "receipts": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "Journal-Entry-Lines": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        }
+      },
+      "quarantined": [],
+      "reconcile": {
+        "invoices": 1,
+        "invoiceTotal": 1,
+        "invoiceVat": 0,
+        "invoicePaid": 0,
+        "payments": 0,
+        "paymentsTotal": 0,
+        "invoicePaidMismatches": 0,
+        "invoiceTotalDrift": 0,
+        "journalEntries": 0,
+        "journalPosted": 0,
+        "journalDebit": 0,
+        "journalCredit": 0,
+        "journalBalanced": true,
+        "unbalancedEntries": 0
+      },
+      "invoicesSettled": 1
+    },
+    {
+      "id": "a508a0d9-e5ff-4182-8032-174ac55df7bb",
+      "name": "SYNTHETIC's Company",
+      "entities": {
+        "accounts": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "customers": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "suppliers": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "products": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "invoices": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "purchases": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "receipts": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "Journal-Entry-Lines": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        }
+      },
+      "quarantined": [],
+      "reconcile": {
+        "invoices": 0,
+        "invoiceTotal": 0,
+        "invoiceVat": 0,
+        "invoicePaid": 0,
+        "payments": 0,
+        "paymentsTotal": 0,
+        "invoicePaidMismatches": 0,
+        "invoiceTotalDrift": 0,
+        "journalEntries": 0,
+        "journalPosted": 0,
+        "journalDebit": 0,
+        "journalCredit": 0,
+        "journalBalanced": true,
+        "unbalancedEntries": 0
+      },
+      "invoicesSettled": 0
+    },
+    {
+      "id": "d6db6a6c-14c9-48b8-aca4-dcae13932d09",
+      "name": "SYNTHETIC Trading Co",
+      "entities": {
+        "accounts": {
+          "source": 3,
+          "migrated": 3,
+          "quarantined": 0
+        },
+        "customers": {
+          "source": 2,
+          "migrated": 2,
+          "quarantined": 0
+        },
+        "suppliers": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "products": {
+          "source": 2,
+          "migrated": 2,
+          "quarantined": 0
+        },
+        "invoices": {
+          "source": 2,
+          "migrated": 2,
+          "quarantined": 0
+        },
+        "purchases": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "receipts": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "Journal-Entry-Lines": {
+          "source": 2,
+          "migrated": 2,
+          "quarantined": 0
+        }
+      },
+      "quarantined": [],
+      "reconcile": {
+        "invoices": 2,
+        "invoiceTotal": 402.5,
+        "invoiceVat": 0,
+        "invoicePaid": 0,
+        "payments": 0,
+        "paymentsTotal": 0,
+        "invoicePaidMismatches": 0,
+        "invoiceTotalDrift": 0,
+        "journalEntries": 1,
+        "journalPosted": 0,
+        "journalDebit": 0,
+        "journalCredit": 0,
+        "journalBalanced": true,
+        "unbalancedEntries": 0
+      },
+      "invoicesSettled": 2
+    },
+    {
+      "id": "583d93c3-40da-496d-aa31-1f18f0b7c6e7",
+      "name": "شركة Tariq",
+      "entities": {
+        "accounts": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "customers": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "suppliers": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "products": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "invoices": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "purchases": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "receipts": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "Journal-Entry-Lines": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        }
+      },
+      "quarantined": [],
+      "reconcile": {
+        "invoices": 0,
+        "invoiceTotal": 0,
+        "invoiceVat": 0,
+        "invoicePaid": 0,
+        "payments": 0,
+        "paymentsTotal": 0,
+        "invoicePaidMismatches": 0,
+        "invoiceTotalDrift": 0,
+        "journalEntries": 0,
+        "journalPosted": 0,
+        "journalDebit": 0,
+        "journalCredit": 0,
+        "journalBalanced": true,
+        "unbalancedEntries": 0
+      },
+      "invoicesSettled": 0
+    },
+    {
+      "id": "301ec6af-ac4c-46f9-9d7b-e2bb20a000bf",
+      "name": "شركة الفاتورة",
+      "entities": {
+        "accounts": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "customers": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "suppliers": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "products": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "invoices": {
+          "source": 1,
+          "migrated": 1,
+          "quarantined": 0
+        },
+        "purchases": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "receipts": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "Journal-Entry-Lines": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        }
+      },
+      "quarantined": [],
+      "reconcile": {
+        "invoices": 1,
+        "invoiceTotal": 1150,
+        "invoiceVat": 0,
+        "invoicePaid": 0,
+        "payments": 0,
+        "paymentsTotal": 0,
+        "invoicePaidMismatches": 0,
+        "invoiceTotalDrift": 0,
+        "journalEntries": 0,
+        "journalPosted": 0,
+        "journalDebit": 0,
+        "journalCredit": 0,
+        "journalBalanced": true,
+        "unbalancedEntries": 0
+      },
+      "invoicesSettled": 1
+    },
+    {
+      "id": "a1c7ba16-43d4-43cd-b177-2d6d5931c374",
+      "name": "Second Co",
+      "entities": {
+        "accounts": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "customers": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "suppliers": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "products": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "invoices": {
+          "source": 1,
+          "migrated": 1,
+          "quarantined": 0
+        },
+        "purchases": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "receipts": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "Journal-Entry-Lines": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        }
+      },
+      "quarantined": [],
+      "reconcile": {
+        "invoices": 1,
+        "invoiceTotal": 1,
+        "invoiceVat": 0,
+        "invoicePaid": 0,
+        "payments": 0,
+        "paymentsTotal": 0,
+        "invoicePaidMismatches": 0,
+        "invoiceTotalDrift": 0,
+        "journalEntries": 0,
+        "journalPosted": 0,
+        "journalDebit": 0,
+        "journalCredit": 0,
+        "journalBalanced": true,
+        "unbalancedEntries": 0
+      },
+      "invoicesSettled": 1
+    },
+    {
+      "id": "c6eb9c87-c611-4d91-bab4-5188901964aa",
+      "name": "شركة Tariq",
+      "entities": {
+        "accounts": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "customers": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "suppliers": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "products": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "invoices": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "purchases": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "receipts": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "Journal-Entry-Lines": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        }
+      },
+      "quarantined": [],
+      "reconcile": {
+        "invoices": 0,
+        "invoiceTotal": 0,
+        "invoiceVat": 0,
+        "invoicePaid": 0,
+        "payments": 0,
+        "paymentsTotal": 0,
+        "invoicePaidMismatches": 0,
+        "invoiceTotalDrift": 0,
+        "journalEntries": 0,
+        "journalPosted": 0,
+        "journalDebit": 0,
+        "journalCredit": 0,
+        "journalBalanced": true,
+        "unbalancedEntries": 0
+      },
+      "invoicesSettled": 0
+    },
+    {
+      "id": "69743e30-0d48-4f0f-9001-cbbf47afb6a0",
+      "name": "شركة الفاتورة",
+      "entities": {
+        "accounts": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "customers": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "suppliers": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "products": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "invoices": {
+          "source": 1,
+          "migrated": 1,
+          "quarantined": 0
+        },
+        "purchases": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "receipts": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "Journal-Entry-Lines": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        }
+      },
+      "quarantined": [],
+      "reconcile": {
+        "invoices": 1,
+        "invoiceTotal": 1150,
+        "invoiceVat": 0,
+        "invoicePaid": 0,
+        "payments": 0,
+        "paymentsTotal": 0,
+        "invoicePaidMismatches": 0,
+        "invoiceTotalDrift": 0,
+        "journalEntries": 0,
+        "journalPosted": 0,
+        "journalDebit": 0,
+        "journalCredit": 0,
+        "journalBalanced": true,
+        "unbalancedEntries": 0
+      },
+      "invoicesSettled": 1
+    },
+    {
+      "id": "44eca77b-d0e5-486a-a821-4a0f246e95ca",
+      "name": "Second Co",
+      "entities": {
+        "accounts": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "customers": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "suppliers": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "products": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "invoices": {
+          "source": 1,
+          "migrated": 1,
+          "quarantined": 0
+        },
+        "purchases": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "receipts": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "Journal-Entry-Lines": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        }
+      },
+      "quarantined": [],
+      "reconcile": {
+        "invoices": 1,
+        "invoiceTotal": 1,
+        "invoiceVat": 0,
+        "invoicePaid": 0,
+        "payments": 0,
+        "paymentsTotal": 0,
+        "invoicePaidMismatches": 0,
+        "invoiceTotalDrift": 0,
+        "journalEntries": 0,
+        "journalPosted": 0,
+        "journalDebit": 0,
+        "journalCredit": 0,
+        "journalBalanced": true,
+        "unbalancedEntries": 0
+      },
+      "invoicesSettled": 1
+    }
+  ],
+  "totals": {
+    "source": 17,
+    "migrated": 17,
+    "quarantined": 0
+  }
+}

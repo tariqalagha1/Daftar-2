@@ -11,10 +11,11 @@
  */
 import express from 'express';
 import { config, smtpConfigured } from './config.js';
-import { query } from './db.js';
+import { query, ENGINE } from './db.js';
 import { authRouter } from './routes/auth.js';
 import { companiesRouter } from './routes/companies.js';
 import { stateRouter } from './routes/state.js';
+import { reportsRouter } from './routes/reports.js';
 import { ApiError } from './util.js';
 import { verifySmtp } from './mail.js';
 
@@ -71,6 +72,7 @@ app.get('/api/health', async (req, res) => {
   const health = { ok: true, service: 'daftar-auth', time: new Date().toISOString(), db: 'unknown', smtp: smtpConfigured ? 'configured' : 'outbox' };
   try {
     const { rows } = await query('SELECT count(*)::int AS users FROM app_user');
+    health.engine = ENGINE;
     health.db = 'ok';
     health.users = rows[0].users;
   } catch (err) {
@@ -95,6 +97,7 @@ app.get('/api/meta', (req, res) => {
 app.use('/api/auth', authRouter);
 app.use('/api/companies', companiesRouter);
 app.use('/api/state', stateRouter);
+app.use('/api/reports', reportsRouter);
 
 // Email links point at /v/verify and /v/reset (short, brandable paths).
 app.get('/v/verify', (req, res) => res.redirect(302, `/api/auth/verify-page?${new URLSearchParams(req.query)}`));
@@ -131,7 +134,11 @@ app.use((err, req, res, next) => {
 
 const server = app.listen(config.port, () => {
   console.log(`[api] ${config.brand.name} auth listening on http://127.0.0.1:${config.port}`);
-  console.log(`[api] db=${config.databaseUrl.replace(/:\/\/[^@]*@/, '://[REDACTED]@')}`);
+  console.log(
+    ENGINE === 'sqlite'
+      ? `[api] db=sqlite ${process.env.DAFTAR_SQLITE_PATH || '(default path)'}`
+      : `[api] db=${config.databaseUrl.replace(/:\/\/[^@]*@/, '://[REDACTED]@')}`,
+  );
   console.log(`[api] email=${smtpConfigured ? `smtp ${config.smtp.host}:${config.smtp.port} (brevo)` : `local outbox ${config.outboxDir}`}`);
   query('SELECT 1').then(() => console.log('[api] database reachable')).catch((e) => {
     console.error('[api] database NOT reachable:', e.message);

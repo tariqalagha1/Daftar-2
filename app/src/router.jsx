@@ -21,7 +21,10 @@ export function RouterProvider({ children }) {
       const a = ev.target.closest && ev.target.closest('a[href]');
       if (!a) return;
       const href = a.getAttribute('href');
-      if (!href || href.startsWith('http') || href.startsWith('mailto:') || href.startsWith('#')) return;
+      // Only same-document paths are ours. Every non-http scheme (blob:, data:,
+      // mailto:, file:) belongs to the browser — rewriting one into history,
+      // e.g. a blob: URL from the CSV download, throws SecurityError.
+      if (!href || !href.startsWith('/') || href.startsWith('//')) return;
       if (a.target === '_blank') return;
       ev.preventDefault();
       navigate(href);

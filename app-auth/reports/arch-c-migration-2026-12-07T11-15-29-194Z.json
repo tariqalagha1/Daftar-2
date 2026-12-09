@@ -1,0 +1,76 @@
+{
+  "database": "/tmp/d2/rehearse/daftar2.sqlite",
+  "generatedAt": "2026-12-07T11:15:29.160Z",
+  "dryRun": false,
+  "companies": [
+    {
+      "id": "78e6808b-d3f3-eaf9-0f73-de3396248604",
+      "name": "شركة سارة",
+      "entities": {
+        "accounts": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "customers": {
+          "source": 4,
+          "migrated": 4,
+          "quarantined": 0
+        },
+        "suppliers": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "products": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "invoices": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "purchases": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "receipts": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        },
+        "Journal-Entry-Lines": {
+          "source": 0,
+          "migrated": 0,
+          "quarantined": 0
+        }
+      },
+      "quarantined": [],
+      "reconcile": {
+        "invoices": 0,
+        "invoiceTotal": "0.00",
+        "invoiceVat": "0.00",
+        "invoicePaid": "0.00",
+        "payments": 0,
+        "paymentsTotal": "0.00",
+        "invoicePaidMismatches": 0,
+        "invoiceTotalDrift": 0,
+        "journalEntries": 0,
+        "journalPosted": 0,
+        "journalDebit": "0.00",
+        "journalCredit": "0.00",
+        "journalBalanced": true,
+        "unbalancedEntries": 0
+      },
+      "invoicesSettled": 0
+    }
+  ],
+  "totals": {
+    "source": 4,
+    "migrated": 4,
+    "quarantined": 0
+  }
+}

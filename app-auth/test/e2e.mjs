@@ -1,6 +1,6 @@
 /**
- * End-to-end journey test against a real server, real PostgreSQL and the real
- * mail pipeline (local outbox when SMTP is not configured).
+ * End-to-end journey test against a real server, the Architecture C SQLite
+ * database and the real mail pipeline (local outbox without SMTP).
  *
  *   node test/e2e.mjs
  *
@@ -14,9 +14,12 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
-const PORT = Number(process.env.TEST_PORT || 8791);
+const { freePort, acquireLock } = await import('./_ports.mjs');
+const PORT = await freePort(Number(process.env.TEST_PORT || 8791));
+acquireLock('e2e');
 const BASE = `http://127.0.0.1:${PORT}`;
 const OUTBOX = process.env.TEST_OUTBOX || path.join(root, 'data', 'outbox-test');
+const SQLITE = process.env.TEST_SQLITE || path.join(root, 'data', 'e2e-test.sqlite');
 
 let pass = 0;
 let fail = 0;
@@ -73,6 +76,20 @@ async function waitForHealth(ms = 30000) {
   throw new Error('server did not become healthy');
 }
 
+// Mirror src/config.js: the server loads .env itself, so the harness must read
+// the same file or it will reset rate-limit buckets in a different database
+// than the one the server writes to.
+try {
+  const envFile = path.join(root, '.env');
+  if (fs.existsSync(envFile)) {
+    for (const line of fs.readFileSync(envFile, 'utf8').split('\n')) {
+      const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+      if (!m || process.env[m[1]] !== undefined) continue;
+      process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
+    }
+  }
+} catch { /* defaults below still apply */ }
+
 const email = `tariq.${Date.now()}@daftar-test.local`;
 const password = 'Daftar!2026';
 const password2 = 'Daftar!2027';
@@ -81,17 +98,24 @@ const password2 = 'Daftar!2027';
 // a bucket left over from an earlier run would 429 unrelated checks. Start clean
 // and run the shipped limits (scale 1) so the abuse-protection test is real.
 try {
+  // The server connects as the runtime role in APP_DATABASE_URL (see
+  // src/config.js); clearing the buckets in a different database would leave
+  // stale limits behind and 429 unrelated checks. When the run targets SQLite
+  // there is nothing to reset here — a fresh database file has no buckets.
   const { default: pg } = await import('pg');
-  const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL || 'postgresql://localhost:5432/daftar' });
-  await pool.query('delete from rate_limit');
-  await pool.end();
+  const target = process.env.APP_DATABASE_URL || process.env.DATABASE_URL || 'postgresql://localhost:5433/daftar2';
+  if (target.startsWith('postgres')) {
+    const pool = new pg.Pool({ connectionString: target });
+    await pool.query('delete from rate_limit');
+    await pool.end();
+  }
 } catch (err) {
   console.warn('[setup] could not reset rate_limit:', err.message);
 }
 
 const child = spawn(process.execPath, [path.join(root, 'src', 'server.js')], {
   cwd: root,
-  env: { ...process.env, PORT: String(PORT), OUTBOX_DIR: OUTBOX, APP_URL: BASE, API_URL: BASE, NODE_ENV: 'test', RATE_LIMIT_SCALE: '1' },
+  env: { ...process.env, PORT: String(PORT), DAFTAR_DB: 'sqlite', DAFTAR_SQLITE_PATH: SQLITE, OUTBOX_DIR: OUTBOX, APP_URL: BASE, API_URL: BASE, NODE_ENV: 'test', RATE_LIMIT_SCALE: '1' },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
 const serverLog = [];
@@ -100,6 +124,7 @@ child.stderr.on('data', (d) => serverLog.push(`err ${d}`));
 
 try {
   fs.rmSync(OUTBOX, { recursive: true, force: true });
+  for (const suffix of ['', '-wal', '-shm']) fs.rmSync(SQLITE + suffix, { force: true });
   const health = await waitForHealth();
   check('server boots and reports healthy', health.ok === true && health.db === 'ok', JSON.stringify(health));
 

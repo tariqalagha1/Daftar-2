@@ -241,16 +241,22 @@ authRouter.post('/verify', async (req, res, next) => {
       );
       // Redeem invitations that were waiting for this address before the
       // account existed; they define the person's first company.
-      await client.query(
-        `WITH redeemed AS (
-           UPDATE invitation SET accepted_at = now()
-            WHERE email_normalized = $2 AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at > now()
-          RETURNING company_id, role)
-         INSERT INTO membership (company_id, user_id, role, status)
-         SELECT company_id, $1, role, 'active' FROM redeemed
-         ON CONFLICT (company_id, user_id) DO UPDATE SET role = EXCLUDED.role, status = 'active'`,
-        [row.user_id, row.email_normalized],
+      // Portable across PostgreSQL and SQLite: both support UPDATE ... RETURNING,
+      // but SQLite has no data-modifying CTEs, so redeem then insert explicitly.
+      const { rows: redeemed } = await client.query(
+        `UPDATE invitation SET accepted_at = now()
+          WHERE email_normalized = $1 AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at > now()
+        RETURNING company_id, role`,
+        [row.email_normalized],
       );
+      for (const inv of redeemed) {
+        await client.query(
+          `INSERT INTO membership (company_id, user_id, role, status)
+           VALUES ($1,$2,$3,'active')
+           ON CONFLICT (company_id, user_id) DO UPDATE SET role = EXCLUDED.role, status = 'active'`,
+          [inv.company_id, row.user_id, inv.role],
+        );
+      }
       const { rows: existing } = await client.query('SELECT company_id FROM membership WHERE user_id = $1 LIMIT 1', [row.user_id]);
       let companyId = existing[0]?.company_id;
       if (!companyId) {

@@ -50,11 +50,18 @@ export function readToken() {
   try { return localStorage.getItem(TOKEN_KEY) || null; } catch (e) { return null; }
 }
 
+// Signing in or out has to be visible to the running app, not just to storage,
+// otherwise the shell only notices on the next launch.
+function announceSession() {
+  try { window.dispatchEvent(new Event('daftar:session')); } catch (e) { /* no window (tests) */ }
+}
+
 export function saveSession(token, me) {
   try {
     if (token) localStorage.setItem(TOKEN_KEY, token);
     if (me) localStorage.setItem(ME_KEY, JSON.stringify(me));
   } catch (e) { /* storage may be full or blocked */ }
+  if (token) announceSession();
 }
 
 export function cachedMe() {
@@ -69,6 +76,7 @@ export function clearSession() {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(ME_KEY);
   } catch (e) { /* ignore */ }
+  announceSession();
 }
 
 export async function request(method, path, { body, headers, timeout = 20000 } = {}) {
@@ -150,6 +158,57 @@ export const api = {
   state: () => request('GET', '/api/state'),
   saveRecords: (entity, records) => request('POST', '/api/state/records', { body: { entity, records } }),
   deleteRecord: (entity, id) => request('DELETE', `/api/state/records/${encodeURIComponent(entity)}/${encodeURIComponent(id)}`),
+
+  /* ---- financial reports (the certified engine, read-only) ---- */
+  reports: () => request('GET', '/api/reports'),
+  // `name` is one of: trial-balance, income-statement, balance-sheet, vat-return,
+  // ar-aging, ap-aging, stock-on-hand, sales-summary, customer-statement, ledger.
+  report: (name, params = {}) => request('GET', `/api/reports/${encodeURIComponent(name)}${qs(params)}`),
+  ledgerStatus: () => request('GET', '/api/reports/ledger/status'),
+  reportCsv: (name, params = {}) => requestText(`/api/reports/${encodeURIComponent(name)}.csv${qs(params)}`),
 };
+
+function qs(params) {
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(params || {})) {
+    if (v !== null && v !== undefined && v !== '') sp.set(k, String(v));
+  }
+  const s = sp.toString();
+  return s ? `?${s}` : '';
+}
+
+// The CSV download is the server's own text, not a second renderer: what the
+// screen shows and what the file holds come from the same report function.
+async function requestText(path, timeout = 30000) {
+  const token = readToken();
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), timeout) : null;
+  let res;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      method: 'GET',
+      headers: {
+        Accept: 'text/csv, text/plain',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        'X-Daftar-Client': 'desktop',
+      },
+      signal: ctl ? ctl.signal : undefined,
+      credentials: 'omit',
+      cache: 'no-store',
+    });
+  } catch (err) {
+    throw new ApiError(0, 'offline', 'Cannot reach the Daftar server. Check your connection.', 'تعذّر الوصول إلى خادم دفتر. تحقق من اتصالك.');
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+  const text = await res.text();
+  if (!res.ok) {
+    let json = null;
+    try { json = text ? JSON.parse(text) : null; } catch (e) { json = null; }
+    const e = json?.error || {};
+    throw new ApiError(res.status, e.code, e.message || 'Export failed', e.messageAr, json || {});
+  }
+  return text;
+}
 
 export default api;

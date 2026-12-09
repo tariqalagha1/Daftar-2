@@ -13,6 +13,10 @@
   },
   "devDependencies": {
     "@electron/packager": "^18.4.4",
+    "@electron/rebuild": "^4.2.1",
     "electron": "^32.3.3"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0"
   }
 }

@@ -10,7 +10,9 @@
     "dev": "node --watch src/server.js",
     "migrate": "node scripts/migrate.mjs",
     "test": "node test/e2e.mjs",
-    "test:reports": "node test/reports-reconcile.mjs"
+    "test:reports": "node test/reports-reconcile.mjs",
+    "test:suites": "for t in e2e functional inventory fields-190 json-money concurrency backup-restore reports-reconcile; do echo \"=== $t ===\"; node test/$t.mjs || exit 1; done",
+    "verify:packaged": "node scripts/verify-packaged-build.mjs"
   },
   "engines": {
     "node": ">=20"

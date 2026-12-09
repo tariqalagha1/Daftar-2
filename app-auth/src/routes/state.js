@@ -11,6 +11,9 @@ import { withTransaction, query } from '../db.js';
 import { requireAuth } from '../sessions.js';
 import { can } from '../permissions.js';
 import { ApiError, bad, forbidden, notFound, audit, clientIp } from '../util.js';
+import { cleanRecord } from '../record-validation.js';
+import { C_RELATIONAL, isRelational, cSave, cImport, cList, cDelete, cReconcile, mapSqliteError } from '../arch-c.js';
+import { ensureChart, postSaved, assertNotPosted } from '../ledger.js';
 
 export const ENTITIES = [
   'invoices', 'price-list', 'prices-offers', 'return-invoices', 'pos-list', 'shifts',
@@ -23,6 +26,25 @@ export const ENTITIES = [
 const ENTITY_SET = new Set(ENTITIES);
 
 export const stateRouter = express.Router();
+
+/**
+ * A burst of writes to the same record can collide on a unique document number:
+ * the first writer wins and the rest see `duplicate` before they have had a
+ * chance to take the update path. Those collisions are transient — the row the
+ * loser wanted to write is now present — so the save is replayed on the same
+ * connection pool instead of surfacing a spurious conflict to the client.
+ */
+async function saveWithRetry(run, attempts = 4) {
+  for (let n = 1; ; n += 1) {
+    try {
+      return await run();
+    } catch (err) {
+      const racing = err?.status === 409 && err?.code === 'duplicate';
+      if (!racing || n >= attempts) throw err;
+      await new Promise((r) => setTimeout(r, 5 * n + Math.floor(Math.random() * 10)));
+    }
+  }
+}
 
 async function activeCompany(req, permission) {
   const companyId = req.auth.companyId;
@@ -43,6 +65,64 @@ function assertEntity(key) {
   return key;
 }
 
+
+const JOURNAL = 'Journal-Entry-Lines';
+
+/** Exact cents from a validated money value, without touching binary floats. */
+// Minimum-unit conversion done on the decimal text itself: no binary float ever
+// touches a currency amount, so 0.07 + 0.01 is exactly 8 cents and large values
+// (beyond 2^53 hundredths) keep every digit.
+function centsOf(value, entry) {
+  if (value === null || value === undefined || value === '') return 0n;
+  const s = String(value).trim();
+  const m = /^(-?)(\d+)(?:\.(\d{1,2}))?$/.exec(s);
+  if (!m) {
+    throw new ApiError(422, 'journal_amount_invalid',
+      `Journal entry ${entry || '(unnumbered)'} carries an unreadable amount "${s}". Use at most two decimals.`,
+      `القيد ${entry || '(بدون رقم)'} يحتوي مبلغاً غير مقروء "${s}". استخدم منزلتين عشريتين كحد أقصى.`,
+      { entry: entry || null, amount: s });
+  }
+  const cents = BigInt(m[2]) * 100n + BigInt((m[3] || '').padEnd(2, '0'));
+  return m[1] ? -cents : cents;
+}
+
+/**
+ * Posting is all-or-nothing: the lines are written first, then every entry the
+ * batch touches is re-totalled against the stored lines on the same connection.
+ * An unbalanced entry throws, which rolls the whole batch back, so a half
+ * posted journal can never exist even if the caller sends it in two requests.
+ */
+// An entry is only "posted" when it carries a posting status; drafts are allowed to
+// be unbalanced while they are being built. Every posted entry, however, must net to
+// zero — and the check runs inside the same transaction as the write.
+const POSTED_STATUSES = new Set(['posted', 'Posted', 'POSTED', 'مرحل', 'مرحّل', 'معتمدة', 'معتمد', 'مقفل']);
+const isPosted = (data) => POSTED_STATUSES.has(String(data?.status ?? '').trim());
+
+async function assertJournalsBalanced(client, companyId, clean) {
+  const touched = [...new Set(clean.filter((r) => isPosted(r.data)).map((r) => String(r.data?.number ?? '')).filter(Boolean))];
+  if (!touched.length) return;
+  const { rows } = await client.query(
+    'SELECT record_id, data FROM tenant_record WHERE company_id = $1 AND entity_key = $2 AND deleted_at IS NULL',
+    [companyId, JOURNAL],
+  );
+  const totals = new Map(touched.map((n) => [n, { debit: 0n, credit: 0n }]));
+  for (const row of rows) {
+    const data = typeof row.data === 'string' ? JSON.parse(row.data) : row.data;
+    const entry = totals.get(String(data?.number ?? ''));
+    if (!entry) continue;
+    entry.debit += centsOf(data.debit, String(data?.number ?? ''));
+    entry.credit += centsOf(data.credit, String(data?.number ?? ''));
+  }
+  for (const [number, t] of totals) {
+    if (t.debit === t.credit) continue;
+    const fmt = (c) => (Number(c) / 100).toFixed(2);
+    throw new ApiError(422, 'journal_unbalanced',
+      `Journal entry ${number} does not balance: debits ${fmt(t.debit)} vs credits ${fmt(t.credit)}. Nothing was posted.`,
+      `القيد ${number} غير متوازن: مدين ${fmt(t.debit)} مقابل دائن ${fmt(t.credit)}. لم يتم ترحيل أي سطر.`,
+      { entry: number, debit: fmt(t.debit), credit: fmt(t.credit) });
+  }
+}
+
 function shape(row) {
   return { id: row.record_id, data: row.data, updatedAt: row.updated_at, legacyId: row.legacy_id };
 }
@@ -60,10 +140,25 @@ stateRouter.get('/', requireAuth(), async (req, res, next) => {
         [companyId],
       );
       const out = Object.fromEntries(ENTITIES.map((k) => [k, []]));
-      for (const r of rows) (out[r.entity_key] ||= []).push(shape(r));
+      const legacyCopies = {};
+      for (const r of rows) {
+        // Architecture C: the accounting core is read from its typed tables,
+        // which are authoritative. Rows still sitting in the generic table for
+        // those entities are pre-migration leftovers and are only counted.
+        if (isRelational(r.entity_key)) {
+          legacyCopies[r.entity_key] = (legacyCopies[r.entity_key] || 0) + 1;
+          continue;
+        }
+        (out[r.entity_key] ||= []).push(shape(r));
+      }
+      for (const entity of C_RELATIONAL) out[entity] = await cList(client, companyId, entity);
+      out.__meta = { storage: 'architecture-c', legacyCopies };
       return out;
     }, companyId);
-    res.json({ ok: true, companyId, entities: ENTITIES, data, counts: Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v.length])) });
+    const meta = data.__meta; delete data.__meta;
+    res.json({ ok: true, companyId, entities: ENTITIES, architecture: 'C', storage: meta.storage,
+      legacyCopies: meta.legacyCopies, data,
+      counts: Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v.length])) });
   } catch (err) { next(err); }
 });
 
@@ -76,13 +171,40 @@ stateRouter.get('/export', requireAuth(), async (req, res, next) => {
         'SELECT entity_key, record_id, data, legacy_id, updated_at FROM tenant_record WHERE company_id = $1 AND deleted_at IS NULL ORDER BY entity_key, created_at',
         [companyId],
       );
-      return rows.map((r) => ({ entity: r.entity_key, ...shape(r) }));
+      const out = rows.filter((r) => !isRelational(r.entity_key)).map((r) => ({ entity: r.entity_key, ...shape(r) }));
+      for (const entity of C_RELATIONAL) {
+        for (const rec of await cList(client, companyId, entity)) out.push({ entity, ...rec });
+      }
+      return out;
     }, companyId);
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="daftar-${c[0]?.name?.replace(/[^\w\u0600-\u06FF-]+/g, '_') || 'company'}-${stamp}.json"`);
     res.send(JSON.stringify({ app: 'daftar', format: 1, exportedAt: new Date().toISOString(), company: { id: companyId, ...c[0] }, entities: ENTITIES, records: data }, null, 2));
     await audit('records.exported', { userId: req.auth.user.id, companyId, meta: { records: data.length }, ip: clientIp(req) });
+  } catch (err) { next(err); }
+});
+
+/* ------------------------------------------------------------------ */
+/* Storage proof: which tables hold the data, and does it reconcile    */
+/* ------------------------------------------------------------------ */
+stateRouter.get('/reconcile', requireAuth(), async (req, res, next) => {
+  try {
+    const { companyId } = await activeCompany(req, 'record.read');
+    const proof = await withTransaction(async (client) => {
+      const tables = {};
+      for (const t of ['c_party', 'c_product', 'c_account', 'c_invoice', 'c_invoice_line',
+        'c_payment', 'c_journal_entry', 'c_journal_line', 'c_purchase', 'c_employee']) {
+        const { rows } = await client.query(`SELECT COUNT(*)::int AS n FROM ${t} WHERE company_id = $1`, [companyId]);
+        tables[t] = rows[0].n;
+      }
+      const { rows: legacy } = await client.query(
+        "SELECT entity_key, COUNT(*)::int AS n FROM tenant_record WHERE company_id = $1 AND deleted_at IS NULL GROUP BY 1 ORDER BY 1",
+        [companyId]);
+      const reconcile = await cReconcile(client, companyId);
+      return { architecture: 'C', tables, tenantRecord: legacy, reconcile };
+    }, companyId);
+    res.json({ ok: true, companyId, ...proof });
   } catch (err) { next(err); }
 });
 
@@ -102,10 +224,33 @@ stateRouter.post('/records', requireAuth(), async (req, res, next) => {
       if (!id || id.length > 120) throw bad('bad_record', 'Every record needs an id.', 'كل سجل يحتاج إلى معرّف.');
       const data = r?.data ?? r;
       if (!data || typeof data !== 'object' || Array.isArray(data)) throw bad('bad_record', 'Record data must be an object.', 'بيانات السجل يجب أن تكون كائناً.');
-      return { id, data };
+      // Money and quantities are validated on the way in: the JSON column is a
+      // storage path too, so it follows the same precision rules as the typed
+      // tables instead of trusting whatever the client sent.
+      return { id, data: cleanRecord(entity, data) };
     });
 
-    const saved = await withTransaction(async (client) => {
+    const saved = await saveWithRetry(() => withTransaction(async (client) => {
+      // Relational entities go straight into their typed tables. Journal lines
+      // are imported as a batch so an entry is posted once, after every line of
+      // that entry is stored; the database refuses to set `posted` on an entry
+      // whose lines do not net to zero, so nothing is half-posted.
+      if (isRelational(entity)) {
+        let count;
+        try {
+          count = await cImport(client, companyId, entity, clean.map((r) => ({ id: r.id, data: r.data })));
+        } catch (err) {
+          if (!err.mapped) throw mapSqliteError(err, entity, err.journalEntry ?? clean[0]?.id);
+          throw err;
+        }
+        // Every saved invoice, credit note, receipt, payment and purchase is
+        // carried into the general ledger in the same transaction, so a
+        // document and its accounting entry are never out of step. Posting is
+        // once-only, so re-saving an unchanged document adds no second entry.
+        await ensureChart(client, companyId);
+        const posting = await postSaved(client, companyId, entity, clean.map((r) => r.id));
+        return { count, posting };
+      }
       let n = 0;
       for (const r of clean) {
         await client.query(
@@ -117,11 +262,12 @@ stateRouter.post('/records', requireAuth(), async (req, res, next) => {
         );
         n += 1;
       }
-      return n;
-    }, companyId);
+      return { count: n, posting: { posted: 0, entries: [] } };
+    }, companyId));
 
-    await audit('records.saved', { userId: req.auth.user.id, companyId, meta: { entity, count: saved }, ip: clientIp(req) });
-    res.json({ ok: true, entity, saved });
+    await audit('records.saved', { userId: req.auth.user.id, companyId,
+      meta: { entity, count: saved.count, posted: saved.posting.posted }, ip: clientIp(req) });
+    res.json({ ok: true, entity, saved: saved.count, posting: saved.posting });
   } catch (err) { next(err); }
 });
 
@@ -131,6 +277,22 @@ stateRouter.delete('/records/:entity/:recordId', requireAuth(), async (req, res,
     const entity = assertEntity(String(req.params.entity));
     const id = String(req.params.recordId);
     const n = await withTransaction(async (client) => {
+      if (isRelational(entity)) {
+        // A document that already reached the ledger is history: deleting it
+        // would orphan an accounting entry. Cancelling is the supported path,
+        // and this check runs before anything is touched.
+        await assertNotPosted(client, companyId, entity, id);
+        let removed;
+        try { removed = await cDelete(client, companyId, entity, id); }
+        catch (err) { throw mapSqliteError(err, entity, id); }
+        // Any pre-migration copy is retired too, so a later downgrade cannot
+        // resurrect a record the user deleted.
+        await client.query(
+          'UPDATE tenant_record SET deleted_at = now() WHERE company_id = $1 AND entity_key = $2 AND record_id = $3 AND deleted_at IS NULL',
+          [companyId, entity, id],
+        );
+        return removed;
+      }
       const { rowCount } = await client.query(
         'UPDATE tenant_record SET deleted_at = now() WHERE company_id = $1 AND entity_key = $2 AND record_id = $3 AND deleted_at IS NULL',
         [companyId, entity, id],
@@ -163,6 +325,7 @@ stateRouter.post('/import', requireAuth(), async (req, res, next) => {
           'هذه الشركة تحتوي على سجلات بالفعل. أرسل merge=true للإضافة إليها.');
       }
       const summary = {};
+      const quarantined = [];
       let total = 0;
       for (const [entityKey, list] of Object.entries(rowsIn)) {
         assertEntity(entityKey);
@@ -171,21 +334,44 @@ stateRouter.post('/import', requireAuth(), async (req, res, next) => {
           const id = String(r?.id ?? r?.data?.id ?? '').trim();
           if (!id) continue;
           const data = r?.data ?? r;
+          // Legacy payloads are not trusted either. A record whose money or
+          // quantity cannot be represented exactly is quarantined and reported
+          // by id, never coerced into something that looks close enough.
+          let clean;
+          try {
+            clean = cleanRecord(entityKey, data);
+          } catch (err) {
+            if (err?.status !== 422) throw err;
+            quarantined.push({ entity: entityKey, id, code: err.code, field: err.field });
+            continue;
+          }
+          if (isRelational(entityKey)) {
+            try {
+              await cSave(client, companyId, entityKey, id, clean, { legacyId: r?.legacyId ?? null });
+            } catch (err) {
+              const mapped = mapSqliteError(err, entityKey, id);
+              quarantined.push({ entity: entityKey, id, code: mapped.code, field: mapped.field });
+              continue;
+            }
+            summary[entityKey] = (summary[entityKey] || 0) + 1;
+            total += 1;
+            continue;
+          }
           await client.query(
             `INSERT INTO tenant_record (company_id, entity_key, record_id, data, legacy_id, created_by)
              VALUES ($1,$2,$3,$4,$5,$6)
              ON CONFLICT (company_id, entity_key, record_id)
              DO UPDATE SET data = EXCLUDED.data, updated_at = now(), deleted_at = NULL`,
-            [companyId, entityKey, id, data, r?.legacyId ?? null, req.auth.user.id],
+            [companyId, entityKey, id, clean, r?.legacyId ?? null, req.auth.user.id],
           );
           summary[entityKey] = (summary[entityKey] || 0) + 1;
           total += 1;
         }
       }
-      return { summary, total };
+      return { summary, total, quarantined };
     }, companyId);
 
     await audit('records.imported', { userId: req.auth.user.id, companyId, meta: { total: result.total, entities: Object.keys(result.summary).length }, ip: clientIp(req) });
-    res.json({ ok: true, companyId, imported: result.total, entities: result.summary });
+    res.json({ ok: true, companyId, imported: result.total, entities: result.summary, quarantined: result.quarantined });
   } catch (err) { next(err); }
 });

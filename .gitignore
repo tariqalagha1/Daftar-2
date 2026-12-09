@@ -19,3 +19,7 @@ feed.json
 transcript.json
 usage.json
 build-activity.log
+
+# Packaging staging and the DB lab working copy (generated, hundreds of MB).
+app/build/
+database-lab/

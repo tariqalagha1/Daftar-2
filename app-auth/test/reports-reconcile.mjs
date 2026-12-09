@@ -27,7 +27,9 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
-const PORT = Number(process.env.REP_PORT || 8796);
+const { freePort, acquireLock } = await import('./_ports.mjs');
+const PORT = await freePort(Number(process.env.TEST_PORT || 8796));
+acquireLock('reports-reconcile');
 const BASE = `http://127.0.0.1:${PORT}`;
 const OUTBOX = path.join(root, 'data', 'outbox-reports');
 const DB = process.env.REP_DB || path.join(root, 'data', 'reports-test.sqlite');

@@ -63,8 +63,7 @@ function useAuth() {
     let alive = true;
     if (!readToken()) {
       setAuth({ status: 'anon' });
-      return () => { alive = false; };
-    }
+    } else {
     api.me()
       .then(async (res) => {
         if (!alive) return;
@@ -78,7 +77,23 @@ function useAuth() {
         clearSession();
         setAuth({ status: 'anon', error: err });
       });
-    return () => { alive = false; };
+    }
+    // A sign-in or sign-out inside the running app (not a fresh launch) must
+    // re-run this check, or the shell keeps showing the wrong screen.
+    const onSession = () => {
+      if (!readToken()) { setAuth({ status: 'anon' }); return; }
+      setAuth({ status: 'pending' });
+      api.me()
+        .then((res) => {
+          saveSession(null, res.user);
+          setCompany(res.activeCompanyId || res.companies?.[0]?.id || null);
+          setAuth({ status: 'in', me: res });
+          refresh().catch(() => {});
+        })
+        .catch(() => { clearSession(); setAuth({ status: 'anon' }); });
+    };
+    window.addEventListener('daftar:session', onSession);
+    return () => { alive = false; window.removeEventListener('daftar:session', onSession); };
   }, []);
 
   return auth;
