@@ -51,9 +51,27 @@ function emitSync() {
   syncListeners.forEach((fn) => fn(lastSync));
 }
 
+// Two shapes travel on the wire for the same row. Rows written locally are the
+// flat business object plus `id`; rows read back from the server arrive wrapped
+// as { id, data, updatedAt, legacyId } — the typed Architecture C tables and the
+// generic JSON table both answer in that envelope. Everything downstream (grids,
+// totals, charts, printouts) reads flat fields, so unwrap here, once, on the only
+// path from the wire into the store.
+function unpack(row) {
+  if (!row || typeof row !== 'object' || Array.isArray(row)) return row;
+  const inner = row.data;
+  if (!inner || typeof inner !== 'object' || Array.isArray(inner)) return row;
+  const envelope = 'updatedAt' in row || 'legacyId' in row;
+  if (!envelope) return row;
+  const { data, ...rest } = row;
+  return { ...inner, ...rest, id: row.id ?? inner.id };
+}
+
 function normalise(data) {
   const out = {};
-  for (const e of entities) out[e.key] = Array.isArray(data?.[e.key]) ? data[e.key] : [];
+  for (const e of entities) {
+    out[e.key] = Array.isArray(data?.[e.key]) ? data[e.key].map(unpack) : [];
+  }
   // keep any entity the server knows about but this build does not, untouched
   for (const [k, v] of Object.entries(data || {})) if (!(k in out)) out[k] = v;
   return out;
