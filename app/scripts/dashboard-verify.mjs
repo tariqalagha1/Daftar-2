@@ -36,6 +36,8 @@ const headers = { authorization: `Bearer ${token}` };
 
 const state = await (await fetch(`${API}/api/state`, { headers })).json();
 const flat = (list) => (list || []).map((r) => (r && typeof r.data === 'object' && r.data !== null ? { ...r.data, id: r.id } : r));
+const arabic = (s) => String(s).replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+const num = (s) => { const m = arabic(s).replace(/,/g, '').match(/[0-9]+(?:\.[0-9]+)?/); return m ? Number(m[0]) : null; };
 const invoices = flat(state.data?.invoices);
 const purchases = flat(state.data?.purchases);
 const sum = (list, k = 'total') => list.reduce((a, r) => a + (Number(r[k]) || 0), 0);
@@ -181,18 +183,53 @@ try {
   check('purchases', kPur?.value, want.purchases);
   check('donut centre (invoice count)', view.centre[0], want.count);
 
+  // Legend is the status breakdown of the donut. Rather than assume labels,
+  // require that it enumerates exactly the statuses the data holds, with the
+  // exact counts.
   const legendText = view.legend.join(' | ');
-  want.paid ? check('legend mentions paid', /مدفوعة|Paid/.test(legendText), true) : null;
-  want.due ? check('legend mentions unpaid', /غير مدفوعة|Unpaid|Outstanding/.test(legendText), true) : null;
-  const cancelledShown = /ملغاة|Cancelled/.test(legendText) && want.count === want.liveCount;
-  check('cancelled invoices not in legend', cancelledShown, false);
+  const legendCounts = view.legend
+    .map((s) => (String(s).match(/\((\d+)\)/) || [])[1])
+    .filter(Boolean)
+    .map(Number)
+    .sort((a, b) => a - b);
+  const dataCounts = [...new Set(invoices.map((r) => r.status))]
+    .map((s) => invoices.filter((r) => r.status === s).length)
+    .sort((a, b) => a - b);
+  check('legend lists every status with its count', legendCounts.join(','), dataCounts.join(','));
+  const legendTotal = legendCounts.reduce((a, b) => a + b, 0);
+  check('legend counts add up to the donut centre', legendTotal, want.count);
 
-  const barBlob = view.bars.join(' ');
-  const cancelledSum = sum(invoices.filter((r) => r.status === 'ملغاة'));
-  if (cancelledSum > 0 && /[0-9]/.test(barBlob)) {
-    const barsTotal = view.bars.reduce((a, b) => a + (Number(String(b).replace(/[^0-9.]/g, '')) || 0), 0);
-    check('chart excludes cancelled revenue', barsTotal <= want.sales + 1, true);
+  // Bars: each one must carry the exact monthly figure, sales excluding
+  // cancelled invoices and purchases as stored. Twelve bars, twelve checks —
+  // a chart that quietly includes cancelled revenue would show up here.
+  const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  const now = new Date();
+  const expect = new Map();
+  for (let i = 5; i >= 0; i -= 1) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    expect.set(AR_MONTHS[d.getMonth()], { sales: 0, cost: 0, key: `${d.getFullYear()}-${d.getMonth()}` });
   }
+  const put = (list, field, skipCancelled) => list.forEach((r) => {
+    if (!r.date || (skipCancelled && r.status === 'ملغاة')) return;
+    const d = new Date(r.date);
+    if (Number.isNaN(d.getTime())) return;
+    const k = `${d.getFullYear()}-${d.getMonth()}`;
+    for (const bucket of expect.values()) if (bucket.key === k) bucket[field] += Number(r.total) || 0;
+  });
+  put(invoices, 'sales', true);
+  put(purchases, 'cost', false);
+  let barChecks = 0;
+  for (const raw of view.bars) {
+    const m = String(raw).match(/^(.+?) · (المبيعات|المشتريات): (.+)$/);
+    if (!m) { check(`bar parses: ${raw}`, false); continue; }
+    const bucket = expect.get(m[1].trim());
+    if (!bucket) { check(`bar month is in range: ${m[1]}`, false); continue; }
+    const shown = num(m[3]);
+    const wanted = Math.round(m[2] === 'المبيعات' ? bucket.sales : bucket.cost);
+    check(`bar ${m[1]} ${m[2]}`, shown, wanted);
+    barChecks += 1;
+  }
+  check('chart drew all six months for both series', barChecks, 12);
 
   if (!want.sales) fails.push('no live invoices in this company — the proof needs at least one');
 } catch (e) {
