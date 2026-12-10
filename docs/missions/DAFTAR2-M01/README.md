@@ -33,8 +33,8 @@ Packaged-backend assertions: 21/21 (see `docs/FUNC-001-FINAL-REPORT.md`).
 | D | Administration | **DONE** (M01-02) — users, roles, sessions, account deactivation |
 | E | Communication (templates, notifications) | **DONE** (M01-02) — template-scoped verification mail |
 | F | Data protection UI over certified backup engine | **DONE** (M01-03 @ `b96d0f3`) — 66/66 + 21/21 + 8/8 |
-| G | UX: bilingual/RTL, a11y, dashboard, search | not started — next |
-| H | AI / MCP read-only certification | not started |
+| G | UX: bilingual/RTL, a11y, dashboard, search | **DONE** @ `6dde7e4` — dashboard PASS, 8/8 search, a11y 0 critical/0 serious, 8/8 UI |
+| H | AI / MCP read-only certification | **DONE** — `app-auth/mcp`, `npm run verify:mcp` 20/20, lab 13/13, negative control 16/4, see `H-ai-mcp-readonly.md` |
 | I | Performance and reliability measurement | not started |
 | J | Final delivery, artifacts, consolidated report | not started |
 

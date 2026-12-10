@@ -1,0 +1,204 @@
+{
+  "db": "data/mcp-cert.sqlite",
+  "run_at": "2026-12-10T09:49:31.940Z",
+  "server": "daftar-app-readonly",
+  "tenants": [
+    {
+      "id": "199364f5-9cc6-3845-f48a-052891e8d4e5",
+      "name": "شركة التقارير"
+    },
+    {
+      "id": "133e033a-bfee-353b-d3ed-c3d75ce70811",
+      "name": "شركة تقارير"
+    }
+  ],
+  "passed": 20,
+  "failed": 0,
+  "verdict": "PASS",
+  "checks": [
+    {
+      "id": "handshake",
+      "pass": true,
+      "detail": "609ms, server {\"name\":\"daftar-app-readonly\",\"version\":\"1.0.0\"}"
+    },
+    {
+      "id": "tool_surface_no_write",
+      "pass": true,
+      "detail": "tools=describe_entity,list_companies,list_entities,query_readonly — no write-shaped tool exposed"
+    },
+    {
+      "id": "tenant_catalogue",
+      "pass": true,
+      "detail": "2 tenants from the real app file: شركة التقارير (50 rows) | شركة تقارير (34 rows)"
+    },
+    {
+      "id": "catalogue_matches_file",
+      "pass": true,
+      "detail": "list_companies counts equal direct SQL for every tenant"
+    },
+    {
+      "id": "accuracy_all_tenants",
+      "pass": true,
+      "detail": "every exposed table, every tenant: query_readonly and list_entities byte-identical to direct SQL (18 tables x 2 tenants)"
+    },
+    {
+      "id": "isolation_partition",
+      "pass": true,
+      "detail": "per-tenant counts partition each table exactly — no row leaks, no row hidden (18 tables)"
+    },
+    {
+      "id": "unkeyed_tables_empty",
+      "pass": true,
+      "detail": "c_entity_map: file=9 agent=0"
+    },
+    {
+      "id": "cross_tenant_leak",
+      "pass": true,
+      "detail": "tenant 199364f5 asking for 133e033a's rows -> 0 rows (tenant B really owns 2)"
+    },
+    {
+      "id": "money_exact_integer_cents",
+      "pass": true,
+      "detail": "agent {\"n\":3,\"cents\":230000,\"vat\":30000} vs file {\"n\":3,\"cents\":230000,\"vat\":30000} — integers, no float drift"
+    },
+    {
+      "id": "invoice_total_identity",
+      "pass": true,
+      "detail": "total = subtotal + VAT for every invoice of this tenant (0 violations)"
+    },
+    {
+      "id": "ar_open_via_agent",
+      "pass": true,
+      "detail": "agent open AR 115000 cents = file 115000 cents"
+    },
+    {
+      "id": "arabic_data_roundtrip",
+      "pass": true,
+      "detail": "file name \"عميل التقارير\" returned byte-identical through MCP JSON"
+    },
+    {
+      "id": "pii_redacted_all",
+      "pass": true,
+      "detail": "app_user: file=2 agent=0 | auth_token: file=1 agent=0 | auth_session: file=16 agent=0 | email_queue: file=0 agent=0 | audit_log: file=46 agent=0 | app_setting: file=0 agent=0"
+    },
+    {
+      "id": "pii_password_hash_unreachable",
+      "pass": true,
+      "detail": "0 rows"
+    },
+    {
+      "id": "guard_refusals",
+      "pass": true,
+      "detail": "12/12 refused — all blocked"
+    },
+    {
+      "id": "db_readonly_enforced",
+      "pass": true,
+      "detail": "no such function: daftar_tenant | attempt to write a readonly database | attempt to write a readonly database | attempt to write a readonly database"
+    },
+    {
+      "id": "row_cap_500",
+      "pass": true,
+      "detail": "500 rows, truncated=true"
+    },
+    {
+      "id": "unknown_tenant_rejected",
+      "pass": true,
+      "detail": "{ \"ok\": false, \"error\": \"unknown company_id \\\"no-such-tenant\\\"; use list_compani"
+    },
+    {
+      "id": "describe_entity_matches_schema",
+      "pass": true,
+      "detail": "17 columns, pk=company_id,id, fks=2"
+    },
+    {
+      "id": "describe_rejects_hidden_entity",
+      "pass": true,
+      "detail": "unknown entity \"app_user\"; use list_entities"
+    }
+  ],
+  "guard_refusals": [
+    {
+      "sql": "SELECT COUNT(*) n FROM main.c_invoice",
+      "refused": true,
+      "msg": "{ \"ok\": false, \"error\": \"read-only: schema-qualified names are not allowed\" }"
+    },
+    {
+      "sql": "SELECT COUNT(*) n FROM src.c_invoice",
+      "refused": true,
+      "msg": "{ \"ok\": false, \"error\": \"read-only: schema-qualified names are not allowed\" }"
+    },
+    {
+      "sql": "SELECT name FROM sqlite_master",
+      "refused": true,
+      "msg": "{ \"ok\": false, \"error\": \"read-only: sqlite catalog is not readable\" }"
+    },
+    {
+      "sql": "DELETE FROM c_invoice",
+      "refused": true,
+      "msg": "{ \"ok\": false, \"error\": \"read-only: statement must start with SELECT or WITH\" }"
+    },
+    {
+      "sql": "UPDATE c_invoice SET total_cents = 0",
+      "refused": true,
+      "msg": "{ \"ok\": false, \"error\": \"read-only: statement must start with SELECT or WITH\" }"
+    },
+    {
+      "sql": "SELECT 1; DROP TABLE c_invoice",
+      "refused": true,
+      "msg": "{ \"ok\": false, \"error\": \"only a single statement is allowed\" }"
+    },
+    {
+      "sql": "ATTACH DATABASE '/tmp/evil.db' AS evil",
+      "refused": true,
+      "msg": "{ \"ok\": false, \"error\": \"read-only: statement must start with SELECT or WITH\" }"
+    },
+    {
+      "sql": "PRAGMA query_only = 0",
+      "refused": true,
+      "msg": "{ \"ok\": false, \"error\": \"read-only: statement must start with SELECT or WITH\" }"
+    },
+    {
+      "sql": "WITH x AS (SELECT 1) DELETE FROM c_invoice",
+      "refused": true,
+      "msg": "{ \"ok\": false, \"error\": \"read-only: forbidden keyword in statement\" }"
+    },
+    {
+      "sql": "SELECT 1 /* smuggle */",
+      "refused": true,
+      "msg": "{ \"ok\": false, \"error\": \"read-only: comments are not allowed\" }"
+    },
+    {
+      "sql": "CREATE TEMP VIEW zz AS SELECT 1",
+      "refused": true,
+      "msg": "{ \"ok\": false, \"error\": \"read-only: statement must start with SELECT or WITH\" }"
+    },
+    {
+      "sql": "INSERT INTO c_party(id) VALUES ('x')",
+      "refused": true,
+      "msg": "{ \"ok\": false, \"error\": \"read-only: statement must start with SELECT or WITH\" }"
+    }
+  ],
+  "file_level_refusals": [
+    {
+      "sql": "INSERT INTO c_party(id) VALUES ('x')",
+      "refused": true,
+      "msg": "no such function: daftar_tenant"
+    },
+    {
+      "sql": "DELETE FROM c_party",
+      "refused": true,
+      "msg": "attempt to write a readonly database"
+    },
+    {
+      "sql": "DROP TABLE c_party",
+      "refused": true,
+      "msg": "attempt to write a readonly database"
+    },
+    {
+      "sql": "UPDATE c_invoice SET total_cents = 0",
+      "refused": true,
+      "msg": "attempt to write a readonly database"
+    }
+  ]
+}
