@@ -28,12 +28,12 @@ Packaged-backend assertions: 21/21 (see `docs/FUNC-001-FINAL-REPORT.md`).
 | WS | Scope | State |
 |---|---|---|
 | A | Financial reporting interface (10 statements) | **DONE** — see `A-reports-interface.md` |
-| B | Complete business GUI, packaged-app verification | in progress — see `B-gui-verification.md` |
-| C | Authentication, security, email pipeline | not started |
-| D | Administration | not started |
-| E | Communication (templates, notifications) | not started |
-| F | Data protection UI over certified backup engine | not started |
-| G | UX: bilingual/RTL, a11y, dashboard, search | not started |
+| B | Complete business GUI, packaged-app verification | **DONE** (M01-02) — packaged backend 21/21, GUI harness 8/8 |
+| C | Authentication, security, email pipeline | **DONE** (M01-02) — dev-mailbox verified; production SMTP blocked |
+| D | Administration | **DONE** (M01-02) — users, roles, sessions, account deactivation |
+| E | Communication (templates, notifications) | **DONE** (M01-02) — template-scoped verification mail |
+| F | Data protection UI over certified backup engine | **DONE** (M01-03 @ `b96d0f3`) — 66/66 + 21/21 + 8/8 |
+| G | UX: bilingual/RTL, a11y, dashboard, search | not started — next |
 | H | AI / MCP read-only certification | not started |
 | I | Performance and reliability measurement | not started |
 | J | Final delivery, artifacts, consolidated report | not started |
