@@ -75,7 +75,7 @@ export default function Forgot() {
 
   return (
     <div className="auth-page" dir={rtl ? 'rtl' : 'ltr'} lang={lang}>
-      <div className="auth-main">
+      <main className="auth-main" role="main" aria-label={c && (c.title || c.okTitle) ? (c.title || c.okTitle) : 'Sign in'}>
         <div className="auth-container">
           <div className="auth-row">
             <div className="auth-col">
@@ -94,7 +94,7 @@ export default function Forgot() {
 
                 {sent ? (
                   <div className="auth-head" style={{ paddingBottom: 24 }}>
-                    <h5 className="auth-title">{c.okTitle}</h5>
+                    <h1 className="auth-title">{c.okTitle}</h1>
                     <p className="auth-desc" style={{ marginTop: 12 }}>{c.okBody}</p>
                     <p className="auth-desc" style={{ marginTop: 8 }}>{c.okHint}</p>
                     <button
@@ -109,8 +109,8 @@ export default function Forgot() {
                 ) : (
                   <>
                     <div className="auth-head">
-                      <h5 className="auth-title">{c.title}</h5>
-                      <h5 className="auth-sub">{c.sub}</h5>
+                      <h1 className="auth-title">{c.title}</h1>
+                      <p className="auth-sub">{c.sub}</p>
                     </div>
 
                     <form className="signin-form" onSubmit={submit} noValidate>
@@ -144,7 +144,7 @@ export default function Forgot() {
             </div>
           </div>
         </div>
-      </div>
+      </main>
 
       <footer className="auth-footer" />
     </div>

@@ -92,7 +92,7 @@
   margin: 0 0 9px;
   font-size: 18px;
   line-height: 26px;
-  color: #878a99;
+  color: var(--muted, #656d75);
   text-align: end;
   text-decoration: none;
   cursor: pointer;
@@ -101,7 +101,7 @@
   margin: 0;
   font-size: 18px;
   line-height: 26px;
-  color: #878a99;
+  color: var(--muted, #656d75);
 }
 .auth-page .auth-back:hover p { color: #2e4652; }
 @media (min-width: 768px) { .auth-page .auth-back { margin-bottom: 24px; } }
@@ -136,13 +136,13 @@
   font-size: 22px;
   line-height: 1.4;
   font-weight: 700;
-  color: #268f87;
+  color: var(--brand, #1d746c);
 }
 .auth-page .auth-desc {
   margin: 0 0 24px;
   font-size: 14px;
   line-height: 20px;
-  color: #878a99;
+  color: var(--muted, #656d75);
 }
 @media (max-width: 767px) { .auth-page .auth-desc { margin-bottom: 24px; } }
 
@@ -158,7 +158,7 @@
   font-size: 14px;
   line-height: 21px;
   font-weight: 400;
-  color: #6f7c84;
+  color: var(--soft, #5c6c74);
 }
 .auth-page .signin-field .req { color: #d60000; margin-inline-start: 2.8px; }
 
@@ -176,7 +176,7 @@
   outline: 0;
 }
 .auth-page .signin-input::placeholder { color: #a5a3b0; }
-.auth-page .signin-input:focus { border-color: #268f87; box-shadow: 0 0 0 3px rgba(38, 143, 135, .12); }
+.auth-page .signin-input:focus { border-color: var(--brand, #1d746c); box-shadow: 0 0 0 3px rgba(38, 143, 135, .12); }
 
 /* The original's panel picker is a select control with a value span, a hidden
    text input and an arrow, so it is rebuilt the same way. */
@@ -222,7 +222,7 @@
   cursor: pointer;
   outline: 0;
 }
-.auth-page .signin-select .select-arrow { flex: 0 0 auto; margin-inline-start: 8px; color: #878a99; }
+.auth-page .signin-select .select-arrow { flex: 0 0 auto; margin-inline-start: 8px; color: var(--muted, #656d75); }
 
 .auth-page .signin-phone { display: flex; }
 .auth-page .signin-phone .code-btn {
@@ -234,7 +234,7 @@
   border-inline-end: 0;
   border-radius: 0 10px 10px 0;
   background: #f3f6f9;
-  color: #878a99;
+  color: var(--muted, #656d75);
   font-family: inherit;
   font-size: 14px;
   cursor: pointer;
@@ -256,7 +256,7 @@
   border: 0;
   border-radius: 0;
   background: none;
-  color: #878a99;
+  color: var(--muted, #656d75);
   cursor: pointer;
 }
 /* The eye is drawn as a masked box, not an inline SVG, to match the
@@ -265,7 +265,7 @@
   display: block;
   width: 18px;
   height: 18px;
-  background-color: #878a99;
+  background-color: var(--muted, #656d75);
   -webkit-mask: no-repeat center / 18px 18px
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8'%3E%3Cpath d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3.2'/%3E%3C/svg%3E");
   mask: no-repeat center / 18px 18px
@@ -289,7 +289,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #6f7c84;
+  color: var(--soft, #5c6c74);
   cursor: pointer;
 }
 .auth-page .signin-remember .rm input {
@@ -297,16 +297,16 @@
   height: 15px;
   margin: 0;
   border-radius: 3.5px;
-  accent-color: #268f87;
+  accent-color: var(--brand, #1d746c);
   cursor: pointer;
 }
 .auth-page .signin-remember .forgot {
   font-size: 14px;
   line-height: 21px;
-  color: #878a99;
+  color: var(--muted, #656d75);
   cursor: pointer;
 }
-.auth-page .signin-remember .forgot:hover { color: #268f87; }
+.auth-page .signin-remember .forgot:hover { color: var(--brand, #1d746c); }
 
 .auth-page .signin-submit {
   width: 100%;
@@ -339,10 +339,10 @@
   padding: 0;
   font-size: 14px;
   line-height: 20px;
-  color: #268f87;
+  color: var(--brand, #1d746c);
   text-align: center;
 }
-.auth-page .auth-alt a { color: #268f87; text-decoration: none; cursor: pointer; }
+.auth-page .auth-alt a { color: var(--brand, #1d746c); text-decoration: none; cursor: pointer; }
 .auth-page .auth-alt { cursor: pointer; }
 
 .auth-page .auth-signup {
@@ -353,8 +353,8 @@
   line-height: 20px;
   color: #212529;
 }
-.auth-page .auth-signup a { color: #268f87; font-weight: 700; text-decoration: none; cursor: pointer; }
-.auth-page .auth-signup .signup-link { color: #268f87; font-weight: 700; cursor: pointer; }
+.auth-page .auth-signup a { color: var(--brand, #1d746c); font-weight: 700; text-decoration: none; cursor: pointer; }
+.auth-page .auth-signup .signup-link { color: var(--brand, #1d746c); font-weight: 700; cursor: pointer; }
 /* Stand-in for the unlabelled paragraph the original keeps between the
    sign-up line and the language line. */
 .auth-page .auth-spacer { margin: 0; padding: 0; height: 0; line-height: 0; font-size: 0; }
@@ -372,13 +372,13 @@
   font-size: 14px;
   line-height: 20px;
   font-weight: 400;
-  color: #878a99;
+  color: var(--muted, #656d75);
 }
 @media (min-width: 768px) { .auth-page .auth-lang { margin-top: 48px; } }
 @media (min-width: 992px) { .auth-page .auth-lang { margin-top: 72px; } }
-.auth-page .auth-lang .on { color: #268f87; cursor: pointer; }
-.auth-page .auth-lang .off { color: #878a99; cursor: pointer; }
-.auth-page .auth-lang .off:hover { color: #268f87; }
+.auth-page .auth-lang .on { color: var(--brand, #1d746c); cursor: pointer; }
+.auth-page .auth-lang .off { color: var(--muted, #656d75); cursor: pointer; }
+.auth-page .auth-lang .off:hover { color: var(--brand, #1d746c); }
 /* The pipe the original prints between the two languages is drawn here as a
    hairline rule: the character stays in the text but the glyph is not painted. */
 .auth-page .auth-lang .sep {
@@ -389,7 +389,7 @@
   overflow: hidden;
   font-size: 0;
   line-height: 14px;
-  color: #878a99;
+  color: var(--muted, #656d75);
   background: #cccccc;
   vertical-align: middle;
 }
@@ -437,8 +437,8 @@
   cursor: pointer;
 }
 .auth-page .code-list button:hover { background: #f3f6f9; }
-.auth-page .code-list i { font-style: normal; color: #878a99; }
-.auth-page .code-list .mut { padding: 7px 8px; font-size: 13px; color: #878a99; }
+.auth-page .code-list i { font-style: normal; color: var(--muted, #656d75); }
+.auth-page .code-list .mut { padding: 7px 8px; font-size: 13px; color: var(--muted, #656d75); }
 .auth-page .err-line { display: block; margin-top: 8px; font-size: 13px; color: #d60000; }
 
 /* Sign-up screen: inferred (never captured), so it borrows the sign-in card
@@ -447,7 +447,7 @@
   margin: 14px 0 0;
   font-size: 12px;
   line-height: 18px;
-  color: #878a99;
+  color: var(--muted, #656d75);
 }
 .auth-page .auth-signup-page .signin-remember { margin-top: 14px; }
 .auth-page .auth-signup-page .signin-submit { margin-top: 18px; }
@@ -456,7 +456,7 @@
 @media (min-width: 768px) {
   .auth-page .auth-signup-page .auth-lang { margin-top: 32px; }
 }
-.auth-page .signup-link { color: #268f87; text-decoration: none; cursor: pointer; }
+.auth-page .signup-link { color: var(--brand, #1d746c); text-decoration: none; cursor: pointer; }
 
 /* Chat widget bubble the original shows in the corner. */
 .chat-bubble {

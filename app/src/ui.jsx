@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { onToast, subscribe, tone } from './store.js';
 import { useLang } from './i18n.jsx';
 import { useWords } from './words.js';
@@ -64,11 +64,60 @@ export function Breadcrumbs({ trail }) {
 
 export function Confirm({ open, text, onYes, onNo }) {
   const { t } = useLang();
+  const uid = useId();
+  const dialog = useRef(null);
+  const back = useRef(null);
+  // The cancel handler is usually an inline arrow, so it changes identity on
+  // every parent render. Holding it in a ref keeps the effect keyed on `open`
+  // alone — otherwise every re-render would re-run the focus handover and pull
+  // the caret out of whatever the user was doing inside the dialog.
+  const noRef = useRef(onNo);
+  noRef.current = onNo;
+
+  // Focus moves into the dialog, stays inside it, and returns to the control
+  // that opened it — Escape behaves like Cancel, never like "delete".
+  useEffect(() => {
+    if (!open) return undefined;
+    back.current = document.activeElement;
+    const node = dialog.current;
+    const timer = setTimeout(() => node?.querySelector('button')?.focus(), 0);
+    const onKey = (ev) => {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        noRef.current();
+        return;
+      }
+      if (ev.key !== 'Tab' || !node) return;
+      const list = [...node.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+        .filter((el) => !el.disabled && el.offsetParent !== null);
+      if (!list.length) return;
+      const head = list[0];
+      const tail = list[list.length - 1];
+      if (ev.shiftKey && document.activeElement === head) {
+        ev.preventDefault();
+        tail.focus();
+      } else if (!ev.shiftKey && document.activeElement === tail) {
+        ev.preventDefault();
+        head.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      clearTimeout(timer);
+      const target = back.current;
+      if (target && target.focus) target.focus();
+    };
+  }, [open]);
+
   if (!open) return null;
   return (
     <div
       role="dialog"
       aria-modal="true"
+      aria-labelledby={`${uid}-title`}
+      aria-describedby={`${uid}-body`}
+      ref={dialog}
       style={{
         position: 'fixed',
         inset: 0,
@@ -78,16 +127,17 @@ export function Confirm({ open, text, onYes, onNo }) {
         zIndex: 120,
         padding: 16,
       }}
-      onClick={onNo}
+      onClick={() => noRef.current()}
     >
       <div
         className="card card-pad"
         style={{ maxWidth: 380, width: '100%' }}
         onClick={(e) => e.stopPropagation()}
       >
-        <p style={{ margin: '0 0 16px' }}>{text}</p>
+        <h2 id={`${uid}-title`} className="sr-only">{t('confirmDelete')}</h2>
+        <p id={`${uid}-body`} style={{ margin: '0 0 16px' }}>{text}</p>
         <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
-          <button className="btn btn-ghost" onClick={onNo}>
+          <button className="btn btn-ghost" onClick={() => noRef.current()}>
             {t('cancel')}
           </button>
           <button className="btn btn-danger" onClick={onYes}>

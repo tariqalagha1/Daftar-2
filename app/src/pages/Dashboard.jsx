@@ -17,24 +17,56 @@ export default function Dashboard() {
 
   const totals = useMemo(() => {
     const sum = (list) => list.reduce((acc, r) => acc + (Number(r.total) || 0), 0);
-    const paid = invoices.filter((r) => r.status === 'مدفوعة');
+    // A cancelled invoice is not revenue: it is excluded from sales, from the
+    // outstanding balance and from every ranking on this screen.
+    const live = invoices.filter((r) => r.status !== 'ملغاة');
+    const paid = live.filter((r) => r.status === 'مدفوعة');
     return {
-      sales: sum(invoices),
+      sales: sum(live),
       paid: sum(paid),
       purchases: sum(purchases),
-      due: sum(invoices.filter((r) => r.status !== 'مدفوعة' && r.status !== 'ملغاة')),
+      due: sum(live.filter((r) => r.status !== 'مدفوعة')),
       count: invoices.length,
+      liveCount: live.length,
     };
   }, [invoices, purchases]);
 
+  // The six-month chart is computed from the stored rows — never a fixed
+  // picture. Bars are scaled to the busiest month, so the tallest bar is 100%.
   const months = useMemo(() => {
-    const labels = isAr
-      ? ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو']
-      : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
-    const sales = [72, 88, 64, 96, 81, 100];
-    const cost = [48, 55, 42, 60, 52, 66];
-    return labels.map((label, i) => ({ label, sales: sales[i], cost: cost[i] }));
-  }, [isAr]);
+    const ar = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    const en = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const now = new Date();
+    const buckets = [];
+    for (let i = 5; i >= 0; i -= 1) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      buckets.push({
+        key: `${d.getFullYear()}-${d.getMonth()}`,
+        label: (isAr ? ar : en)[d.getMonth()],
+        sales: 0,
+        cost: 0,
+      });
+    }
+    const slot = new Map(buckets.map((b, i) => [b.key, i]));
+    const add = (list, field, skipCancelled) => {
+      list.forEach((r) => {
+        if (!r.date || (skipCancelled && r.status === 'ملغاة')) return;
+        const d = new Date(r.date);
+        if (Number.isNaN(d.getTime())) return;
+        const i = slot.get(`${d.getFullYear()}-${d.getMonth()}`);
+        if (i === undefined) return;
+        buckets[i][field] += Number(r.total) || 0;
+      });
+    };
+    add(invoices, 'sales', true);
+    add(purchases, 'cost', false);
+    const peak = Math.max(1, ...buckets.map((b) => Math.max(b.sales, b.cost)));
+    return buckets.map((b) => ({
+      ...b,
+      salesPct: Math.round((b.sales / peak) * 100),
+      costPct: Math.round((b.cost / peak) * 100),
+    }));
+  }, [invoices, purchases, isAr]);
 
   const statuses = useMemo(() => {
     const map = new Map();
@@ -44,9 +76,25 @@ export default function Dashboard() {
 
   const topCustomers = useMemo(() => {
     const map = new Map();
-    invoices.forEach((r) => map.set(r.customer, (map.get(r.customer) || 0) + (Number(r.total) || 0)));
-    return [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+    invoices
+      .filter((r) => r.status !== 'ملغاة' && r.customer)
+      .forEach((r) => {
+        const at = map.get(r.customer) || { amount: 0, count: 0 };
+        at.amount += Number(r.total) || 0;
+        at.count += 1;
+        map.set(r.customer, at);
+      });
+    return [...map.entries()].sort((a, b) => b[1].amount - a[1].amount).slice(0, 5);
   }, [invoices]);
+
+  // Newest first, whatever order the mirror happened to carry.
+  const recent = useMemo(
+    () =>
+      [...invoices]
+        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.number || '').localeCompare(String(a.number || '')))
+        .slice(0, 5),
+    [invoices],
+  );
 
   const totalStatus = statuses.reduce((a, s) => a + s[1], 0) || 1;
   const palette = { 'مدفوعة': '#268f87', 'غير مدفوعة': '#e8a33d', 'مدفوعة جزئيا': '#4b8bd6', 'ملغاة': '#d60000' };
@@ -60,10 +108,10 @@ export default function Dashboard() {
   });
 
   const kpis = [
-    { label: isAr ? 'إجمالي المبيعات' : 'Total sales', value: totals.sales, icon: 'chart', sub: `${invoices.length} ${isAr ? 'فاتورة' : 'invoices'}` },
+    { label: isAr ? 'إجمالي المبيعات' : 'Total sales', value: totals.sales, icon: 'chart', sub: `${totals.liveCount} ${isAr ? 'فاتورة سارية' : 'open invoices'}` },
     { label: isAr ? 'المبالغ المحصلة' : 'Collected', value: totals.paid, icon: 'wallet', sub: isAr ? 'مدفوع بالكامل' : 'fully paid' },
     { label: isAr ? 'المبالغ المستحقة' : 'Outstanding', value: totals.due, icon: 'clock', sub: isAr ? 'بانتظار السداد' : 'awaiting payment' },
-    { label: isAr ? 'المشتريات' : 'Purchases', value: totals.purchases, icon: 'cart', sub: `${products.length} ${isAr ? 'منتج' : 'products'}` },
+    { label: isAr ? 'المشتريات' : 'Purchases', value: totals.purchases, icon: 'cart', sub: `${purchases.length} ${isAr ? 'أمر شراء' : 'purchase orders'}` },
   ];
 
   const quick = [
@@ -116,9 +164,17 @@ export default function Dashboard() {
           <div className="card-pad">
             <div className="bars">
               {months.map((m) => (
-                <div className="bar-col" key={m.label}>
-                  <div className="bar" style={{ height: `${m.sales}%` }} title={`${m.label}: ${m.sales}`} />
-                  <div className="bar alt" style={{ height: `${m.cost}%` }} title={`${m.label}: ${m.cost}`} />
+                <div className="bar-col" key={m.key}>
+                  <div
+                    className="bar"
+                    style={{ height: `${m.salesPct}%` }}
+                    title={`${m.label} · ${isAr ? 'المبيعات' : 'Sales'}: ${fmt(m.sales, 'money')}`}
+                  />
+                  <div
+                    className="bar alt"
+                    style={{ height: `${m.costPct}%` }}
+                    title={`${m.label} · ${isAr ? 'المشتريات' : 'Purchases'}: ${fmt(m.cost, 'money')}`}
+                  />
                   <span>{m.label}</span>
                 </div>
               ))}
@@ -198,7 +254,7 @@ export default function Dashboard() {
                 </tr>
               </thead>
               <tbody>
-                {invoices.slice(0, 5).map((r) => (
+                {recent.map((r) => (
                   <tr key={r.id}>
                     <td>
                       <a href={`/invoices/view?id=${r.id}`} style={{ color: 'var(--brand)' }}>
@@ -222,17 +278,17 @@ export default function Dashboard() {
             <h2>{t('topCustomers')}</h2>
           </div>
           <div>
-            {topCustomers.map(([name, amount], i) => (
+            {topCustomers.map(([name, agg], i) => (
               <div className="list-line" key={name}>
                 <span className="avatar" style={{ background: '#eef6f5' }}>
                   {String(i + 1)}
                 </span>
                 <div>
                   {tr(name)}
-                  <div className="mut">{customers.length} {isAr ? 'عميل مسجل' : 'customers'}</div>
+                  <div className="mut">{agg.count} {isAr ? 'فاتورة' : 'invoices'}</div>
                 </div>
                 <div className="spacer" />
-                <b style={{ color: 'var(--brand-dark)' }}>{fmt(Math.round(amount), 'money')}</b>
+                <b style={{ color: 'var(--brand-dark)' }}>{fmt(Math.round(agg.amount), 'money')}</b>
               </div>
             ))}
           </div>

@@ -6,6 +6,7 @@ import { useStoreVersion } from '../ui.jsx';
 import { useLang } from '../i18n.jsx';
 import { navigate, useRouter } from '../router.jsx';
 import Icon, { Logo } from '../icons.jsx';
+import SearchBox from '../SearchBox.jsx';
 
 const groupIcon = {
   main: 'home',
@@ -155,6 +156,9 @@ export default function Layout({ children, me }) {
 
   return (
     <div className="shell">
+      {/* First in the DOM so the very first Tab lands here, before the long
+          sidebar menu — a keyboard user should be able to jump past it. */}
+      <a className="skip-link" href="#main-content">{isAr ? 'تخطَّ إلى المحتوى' : 'Skip to content'}</a>
       <div
         className={`overlay${openMenu ? ' show' : ''}`}
         onClick={() => setOpenMenu(false)}
@@ -253,22 +257,7 @@ export default function Layout({ children, me }) {
                 : (activeCompany ? activeCompany.name : (isAr ? 'متصل' : 'Online'))}
           </span>
 
-          <div className="topsearch">
-            <input
-              placeholder={t('searchAll')}
-              aria-label={t('searchAll')}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && e.currentTarget.value.trim()) {
-                  const q = e.currentTarget.value.trim();
-                  const hit =
-                    entities.find((en) => (en.ar + en.en).includes(q)) || entities[0];
-                  navigate(hit.path);
-                  e.currentTarget.value = '';
-                }
-              }}
-            />
-            <Icon name="search" />
-          </div>
+          <SearchBox />
 
           <div className="top-actions">
             <button
@@ -384,7 +373,7 @@ export default function Layout({ children, me }) {
           </div>
         )}
 
-        <main className="content">{children}</main>
+        <main className="content" id="main-content" tabIndex={-1}>{children}</main>
       </div>
     </div>
   );

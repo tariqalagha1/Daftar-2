@@ -170,7 +170,7 @@ export default function Login() {
 
   return (
     <div className="auth-page" dir={rtl ? 'rtl' : 'ltr'} lang={lang}>
-      <div className="auth-main">
+      <main className="auth-main" role="main" aria-label={c && (c.title || c.okTitle) ? (c.title || c.okTitle) : 'Sign in'}>
         <div className="auth-container">
           <div className="auth-row">
             <div className="auth-col">
@@ -184,8 +184,8 @@ export default function Login() {
                 </div>
 
                 <div className="auth-head">
-                  <h5 className="auth-title">{c.title}</h5>
-                  <h5 className="auth-sub">{c.sub}</h5>
+                  <h1 className="auth-title">{c.title}</h1>
+                  <p className="auth-sub">{c.sub}</p>
                   <p className="auth-desc">{c.desc}</p>
                 </div>
 
@@ -309,7 +309,7 @@ export default function Login() {
             </div>
           </div>
         </div>
-      </div>
+      </main>
 
       <footer className="auth-footer" />
 

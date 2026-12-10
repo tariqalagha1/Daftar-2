@@ -3,12 +3,12 @@
    muted #878a99, light #f3f6f9, danger #d60000, 10px corner radius, 1140px content. */
 
 :root {
-  --brand: #268f87;
+  --brand: #1d746c;   /* darkened from #268f87 to clear 4.5:1 on white and on --brand-tint */
   --brand-dark: #2e4652;
   --brand-tint: #e7f4f2;
-  --muted: #878a99;
+  --muted: #656d75;   /* was #878a99 (3.43:1) — below AA for the 11-13px labels it paints */
   --ink: #212529;
-  --soft: #6f7c84;
+  --soft: #5c6c74;    /* was #6f7c84 (4.29:1) at body size */
   --light: #f3f6f9;
   --line: #e5e5ea;
   --danger: #d60000;
@@ -1329,3 +1329,101 @@ table.data td.wrap {
     display: inline-flex;
   }
 }
+
+/* ---- Global search (workstream G) ------------------------------------- */
+.topsearch { z-index: 45; }
+.search-pop {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + 6px);
+  min-width: 320px;
+  max-width: 440px;
+  max-height: min(60vh, 460px);
+  overflow-y: auto;
+  padding: 6px;
+  text-align: start;
+  z-index: 60;
+}
+.search-group {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 8px 10px 4px;
+}
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.search-row.on {
+  background: var(--brand-tint);
+}
+.search-row.on b { color: var(--brand); }
+.search-ico {
+  flex: 0 0 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--light);
+  color: var(--soft);
+}
+.search-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.search-text b, .search-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.search-text small { color: var(--muted); font-size: 12px; }
+.search-empty { padding: 14px 10px; color: var(--muted); }
+.search-empty b { color: var(--ink); }
+.search-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+  padding: 8px 10px 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ---- Accessibility (workstream G) ------------------------------------- */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.skip-link {
+  position: absolute;
+  inset-inline-start: 12px;
+  top: -60px;
+  z-index: 200;
+  background: var(--white);
+  color: var(--brand-dark);
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  font-weight: 700;
+  transition: top .15s ease;
+}
+.skip-link:focus { top: 12px; }
+/* Numbers, codes and dates stay LTR even inside an RTL layout. */
+.num, .mono, td[data-num], .kpi strong, .ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+td[data-num], .num { font-variant-numeric: tabular-nums; text-align: start; }
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}

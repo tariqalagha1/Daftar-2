@@ -16,6 +16,7 @@ import Forgot from './pages/Forgot.jsx';
 import { ToastHost } from './ui.jsx';
 import { api, readToken, saveSession, clearSession } from './api.js';
 import { setCompany, refresh } from './store.js';
+import { installFieldLabels } from './a11y.js';
 
 function NotFound() {
   const { t, isAr } = useLang();
@@ -34,6 +35,9 @@ function NotFound() {
 // screen never sits under an Arabic title.
 function useTitle(path) {
   const { t, isAr } = useLang();
+  // Captions and controls are paired programme-wide; see a11y.js.
+  useEffect(() => installFieldLabels(), []);
+
   useEffect(() => {
     const brand = isAr ? 'دفتر ٢' : 'Daftar 2';
     let name = '';

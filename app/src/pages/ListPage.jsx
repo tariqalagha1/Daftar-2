@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useRouter } from '../router.jsx';
 import { rows, deleteRow, fmt, csvFor, download, toast, tone } from '../store.js';
 import { useLang } from '../i18n.jsx';
 import { useWords } from '../words.js';
@@ -10,12 +11,20 @@ export default function ListPage({ entity }) {
   const { t, isAr } = useLang();
   const tr = useWords();
   const list = rows(entity.key);
-  const [q, setQ] = useState('');
+  const route = useRouter();
+  const [q, setQ] = useState(route.query.get('q') || '');
   const [status, setStatus] = useState('');
   const [sort, setSort] = useState({ k: entity.fields[0].k, dir: 1 });
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(8);
   const [ask, setAsk] = useState(null);
+
+  // A search result can deep-link into this list (?q=…), including when the
+  // list is already on screen — keep the field in step with the URL.
+  const routeQ = route.query.get('q') || '';
+  useEffect(() => {
+    if (routeQ) setQ(routeQ);
+  }, [route.path, routeQ]);
 
   const statusField = entity.fields.find((f) => f.type === 'status');
 

@@ -346,7 +346,7 @@ export default function Reports() {
           </div>
 
           <div ref={sheetRef} style={{ padding: '0 16px 16px' }}>
-            <h1 style={{ fontSize: 16, margin: '0 0 2px' }}>{title}</h1>
+            <h3 style={{ fontSize: 16, margin: '0 0 2px' }}>{title}</h3>
             <div className="hint" style={{ marginBottom: 12 }}>
               {company?.name || ''}{period ? ` · ${period}` : ''}{data.asOf && meta.mode === 'asOf' ? ` · ${data.asOf}` : ''}
               {' · '}{L('العملة', 'Currency')}: {company?.currency || 'SAR'}
@@ -558,7 +558,7 @@ function renderBody({ name, data, isAr, filter, openDrill, L }) {
             </div>
           ))}
         </div>
-        <h2 style={{ fontSize: 14, margin: '10px 0 6px' }}>{N('المبيعات', 'Sales')}</h2>
+        <h3 style={{ fontSize: 14, margin: '10px 0 6px' }}>{N('المبيعات', 'Sales')}</h3>
         <div className="table-scroll">
           <table className="table">
             {head([[N('المستند', 'Document'), 'start'], [N('الطرف', 'Party'), 'start'], [N('التاريخ', 'Date'), 'start'], [N('الوعاء', 'Taxable'), 'end'], [N('الضريبة', 'VAT'), 'end'], [N('الحالة', 'Status'), 'start']])}
@@ -569,7 +569,7 @@ function renderBody({ name, data, isAr, filter, openDrill, L }) {
             </tbody>
           </table>
         </div>
-        <h2 style={{ fontSize: 14, margin: '14px 0 6px' }}>{N('المشتريات', 'Purchases')}</h2>
+        <h3 style={{ fontSize: 14, margin: '14px 0 6px' }}>{N('المشتريات', 'Purchases')}</h3>
         <div className="table-scroll">
           <table className="table">
             {head([[N('المستند', 'Document'), 'start'], [N('الطرف', 'Party'), 'start'], [N('التاريخ', 'Date'), 'start'], [N('الوعاء', 'Taxable'), 'end'], [N('الضريبة', 'VAT'), 'end'], [N('الحالة', 'Status'), 'start']])}
@@ -745,7 +745,7 @@ function renderBody({ name, data, isAr, filter, openDrill, L }) {
           <div className="kpi"><div className="label">{N('إجمالي المبيعات', 'Gross sales')}</div><div style={{ fontSize: 20, fontWeight: 700 }}>{num(data.totals.gross)}</div></div>
           <div className="kpi"><div className="label">{N('عدد الفواتير', 'Documents')}</div><div style={{ fontSize: 20, fontWeight: 700 }}>{data.totals.documents}</div></div>
         </div>
-        <h2 style={{ fontSize: 14, margin: '6px 0' }}>{N('حسب العميل', 'By customer')}</h2>
+        <h3 style={{ fontSize: 14, margin: '6px 0' }}>{N('حسب العميل', 'By customer')}</h3>
         <div className="table-scroll">
           <table className="table">
             {head([[N('العميل', 'Customer'), 'start'], [N('فواتير', 'Docs'), 'end'], [N('الصافي', 'Net'), 'end'], [N('الضريبة', 'VAT'), 'end'], [N('الإجمالي', 'Gross'), 'end']])}
@@ -763,7 +763,7 @@ function renderBody({ name, data, isAr, filter, openDrill, L }) {
             </tbody>
           </table>
         </div>
-        <h2 style={{ fontSize: 14, margin: '14px 0 6px' }}>{N('حسب الصنف', 'By product')}</h2>
+        <h3 style={{ fontSize: 14, margin: '14px 0 6px' }}>{N('حسب الصنف', 'By product')}</h3>
         <div className="table-scroll">
           <table className="table">
             {head([[N('الصنف', 'Product'), 'start'], [N('سطور', 'Lines'), 'end'], [N('الكمية', 'Qty'), 'end'], [N('الصافي', 'Net'), 'end']])}
