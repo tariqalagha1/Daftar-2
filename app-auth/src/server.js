@@ -19,6 +19,7 @@ import { reportsRouter } from './routes/reports.js';
 import { settingsRouter } from './routes/settings.js';
 import { adminRouter } from './routes/admin.js';
 import { notificationsRouter } from './routes/notifications.js';
+import { backupRouter, startBackupScheduler } from './routes/backup.js';
 import { startQueue } from './mailQueue.js';
 import { ApiError } from './util.js';
 import { verifySmtp } from './mail.js';
@@ -105,6 +106,7 @@ app.use('/api/reports', reportsRouter);
 app.use('/api', settingsRouter);
 app.use('/api', adminRouter);
 app.use('/api', notificationsRouter);
+app.use('/api', backupRouter);
 
 // Email links point at /v/verify and /v/reset (short, brandable paths).
 app.get('/v/verify', (req, res) => res.redirect(302, `/api/auth/verify-page?${new URLSearchParams(req.query)}`));
@@ -152,6 +154,12 @@ const server = app.listen(config.port, () => {
     console.error('[api] database NOT reachable:', e.message);
   });
   verifySmtp().then((r) => console.log('[api] smtp verify:', JSON.stringify(r)));
+  if (ENGINE === 'sqlite' && process.env.DAFTAR_BACKUP_SCHEDULER !== '0') {
+    // Automatic snapshots run in-process: the desktop app has no separate
+    // supervisor, and the interval is long enough that a timer is enough.
+    startBackupScheduler({ everyMinutes: 30 });
+    console.log('[api] backup scheduler armed (checks every 30 min)');
+  }
 });
 
 for (const sig of ['SIGINT', 'SIGTERM']) {

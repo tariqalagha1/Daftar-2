@@ -9,6 +9,7 @@ export const PERMISSIONS = [
   'record.import', 'record.export',
   'report.read',
   'audit.read',
+  'backup.read', 'backup.create', 'backup.restore', 'backup.delete',
 ];
 
 export const ROLE_PERMISSIONS = {
@@ -18,6 +19,7 @@ export const ROLE_PERMISSIONS = {
     'member.read', 'member.invite', 'member.role.update', 'member.remove',
     'record.read', 'record.write', 'record.delete', 'record.import', 'record.export',
     'report.read', 'audit.read',
+    'backup.read', 'backup.create',
   ]),
   accountant: new Set([
     'company.read', 'member.read',

@@ -2,6 +2,7 @@ node_modules/
 dist/
 release/
 app-auth/data/
+app-auth/backups/
 .env
 .env.local
 *.log

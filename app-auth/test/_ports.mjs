@@ -16,11 +16,20 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 export function isFree(port) {
+  return bindable('127.0.0.1', port).then((v4) => (v4 ? bindable('::', port) : false));
+}
+
+/**
+ * Both families are probed: express listens on `::` (dual-stack), so a leftover
+ * server holding only the IPv6 wildcard still collides with a new run while a
+ * 127.0.0.1-only probe reports the port as free.
+ */
+function bindable(host, port) {
   return new Promise((resolve) => {
     const srv = net.createServer();
     srv.once('error', () => resolve(false));
     srv.once('listening', () => srv.close(() => resolve(true)));
-    srv.listen(port, '127.0.0.1');
+    srv.listen({ port, host, exclusive: true });
   });
 }
 

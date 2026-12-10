@@ -59,7 +59,7 @@ export function inspect(file) {
 }
 
 /** Consistent snapshot of the live database plus a manifest. */
-export async function backupNow(reason = 'manual') {
+export async function backupNow(reason = 'manual', { keep = KEEP } = {}) {
   const dir = backupDir();
   fs.mkdirSync(dir, { recursive: true });
   const base = `daftar-${stamp()}-${reason.replace(/[^a-z0-9-]/gi, '')}`;
@@ -89,7 +89,7 @@ export async function backupNow(reason = 'manual') {
     counts: info.counts,
   };
   fs.writeFileSync(`${dest}.json`, JSON.stringify(manifest, null, 2));
-  prune(dir);
+  prune(dir, keep);
   return manifest;
 }
 

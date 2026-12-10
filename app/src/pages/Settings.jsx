@@ -7,6 +7,7 @@ import { api } from '../api.js';
 import { clearSession } from '../api.js';
 import { navigate } from '../router.jsx';
 import { MailTab, PrefsTab, MySessionsTab, DangerTab } from './AdminTeam.jsx';
+import BackupTab from './BackupTab.jsx';
 import Icon from '../icons.jsx';
 
 /* Everything on this screen reads from the signed-in account and the company
@@ -290,9 +291,10 @@ export default function Settings() {
                   ? `${counts} سجلاً في هذه المنشأة موزعة على ${entities.length} شاشة، محفوظة على الخادم.`
                   : `${counts} records in this business across ${entities.length} screens, stored on the server.`}
               </p>
-              <button className="btn btn-ghost" onClick={reloadFromServer} disabled={saving === 'data'}>
+              <button className="btn btn-ghost" onClick={reloadFromServer} disabled={saving === 'data'} style={{ marginBottom: 16 }}>
                 <Icon name="refresh" size={16} /> {isAr ? 'إعادة التحميل من الخادم' : 'Reload from the server'}
               </button>
+              <BackupTab companyId={activeCompanyId} isAr={isAr} onRestored={() => refresh()} />
             </div>
           )}
 

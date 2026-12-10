@@ -198,6 +198,35 @@ export const api = {
   revokeOtherSessions: () => request('POST', '/api/me/sessions/revoke-others', { body: {} }),
   deactivateAccount: (password) => request('POST', '/api/me/deactivate', { body: { password } }),
 
+  /* ---- data protection: snapshots, restore, schedule (M01-03) ---- */
+  backups: (cid) => request('GET', `/api/companies/${encodeURIComponent(cid)}/backups`),
+  createBackup: (cid) => request('POST', `/api/companies/${encodeURIComponent(cid)}/backups`, { body: {} }),
+  verifyBackup: (cid, name) => request('POST', `/api/companies/${encodeURIComponent(cid)}/backups/verify`, { body: { name } }),
+  deleteBackup: (cid, name) => request('DELETE', `/api/companies/${encodeURIComponent(cid)}/backups/${encodeURIComponent(name)}`),
+  restoreBackup: (cid, { name, password }) =>
+    request('POST', `/api/companies/${encodeURIComponent(cid)}/backups/restore`, { body: { name, password, confirm: 'RESTORE' }, timeout: 60000 }),
+  backupSchedule: (cid) => request('GET', `/api/companies/${encodeURIComponent(cid)}/backups/schedule/state`),
+  saveBackupSchedule: (cid, patch) => request('PUT', `/api/companies/${encodeURIComponent(cid)}/backups/schedule`, { body: patch }),
+  runBackupSchedule: (cid) => request('POST', `/api/companies/${encodeURIComponent(cid)}/backups/schedule/run`, { body: {} }),
+  // The download endpoint is authenticated by header, so a plain href cannot
+  // reach it; fetch the bytes and hand the browser a local object URL.
+  downloadBackup: async (cid, name) => {
+    const token = readToken();
+    const res = await fetch(`${API_BASE}/api/companies/${encodeURIComponent(cid)}/backups/${encodeURIComponent(name)}/download`, {
+      headers: { 'X-Daftar-Client': 'desktop', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      credentials: 'omit',
+      cache: 'no-store',
+    });
+    if (!res.ok) throw new ApiError(res.status, 'download_failed', 'The snapshot could not be downloaded.', 'تعذّر تنزيل النسخة.');
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    return true;
+  },
+
   state: () => request('GET', '/api/state'),
   saveRecords: (entity, records) => request('POST', '/api/state/records', { body: { entity, records } }),
   deleteRecord: (entity, id) => request('DELETE', `/api/state/records/${encodeURIComponent(entity)}/${encodeURIComponent(id)}`),

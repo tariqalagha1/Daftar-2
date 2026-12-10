@@ -232,6 +232,20 @@ pool.end = async () => {
 };
 pool.on = () => pool;
 
+/**
+ * Drop every pooled handle and open new ones on the live file. Used after a
+ * restore swaps the database file: the old handles point at the renamed
+ * `*.pre-restore` inode, so keeping them would silently write into the backup.
+ */
+pool.reset = async () => {
+  const conns = pool.all.slice();
+  pool.all = [];
+  pool.idle = [];
+  pool.closed = false;
+  for (const db of conns) { try { db.close(); } catch { /* already gone */ } }
+  return true;
+};
+
 // The connection of the transaction currently running in this async context.
 const txStorage = new AsyncLocalStorage();
 
