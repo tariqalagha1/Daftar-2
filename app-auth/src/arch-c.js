@@ -727,10 +727,18 @@ export async function cList(client, companyId, entity) {
     }
     case 'invoices': {
       const { rows } = await q('SELECT * FROM c_invoice WHERE company_id = $1 ORDER BY date DESC, number', [companyId]);
+      // One grouped read of every line, not one query per invoice: the per-invoice
+      // loop cost 1,500 round trips at 1,500 invoices and dominated GET /api/state.
+      const { rows: allLines } = await q(
+        'SELECT * FROM c_invoice_line WHERE company_id = $1 ORDER BY invoice_id, seq', [companyId]);
+      const linesByInvoice = new Map();
+      for (const l of allLines) {
+        const list = linesByInvoice.get(l.invoice_id);
+        if (list) list.push(l); else linesByInvoice.set(l.invoice_id, [l]);
+      }
       const out = [];
       for (const r of rows) {
-        const { rows: lines } = await q(
-          'SELECT * FROM c_invoice_line WHERE company_id = $1 AND invoice_id = $2 ORDER BY seq', [companyId, r.id]);
+        const lines = linesByInvoice.get(r.id) || [];
         out.push(row(entity, r.id, {
           id: r.id, number: r.number, customer: r.customer_name, customerId: r.customer_id,
           date: r.date, due: r.due, status: r.status, currency: r.currency,

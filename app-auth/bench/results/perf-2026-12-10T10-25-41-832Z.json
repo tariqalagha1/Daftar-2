@@ -1,0 +1,96 @@
+{
+  "startedAt": "2026-12-10T10:24:13.475Z",
+  "host": "local",
+  "node": "v24.13.1",
+  "seed": {
+    "invoices": 1500,
+    "customers": 400
+  },
+  "phases": {
+    "seed": {
+      "ms": 4860,
+      "rows": 1900,
+      "rowsPerSecond": 391,
+      "invoices": 1500,
+      "customers": 400,
+      "quarantined": 0
+    },
+    "latency": {
+      "iterationsPerRoute": 5,
+      "ms": {
+        "state": {
+          "n": 5,
+          "p50": 91.8,
+          "p95": 113.7,
+          "p99": 113.7,
+          "max": 113.7
+        },
+        "reports-index": {
+          "n": 5,
+          "p50": 3.9,
+          "p95": 5,
+          "p99": 5,
+          "max": 5
+        },
+        "vat-return": {
+          "n": 5,
+          "p50": 17.4,
+          "p95": 19.1,
+          "p99": 19.1,
+          "max": 19.1
+        },
+        "trial-balance-csv": {
+          "n": 5,
+          "p50": 6,
+          "p95": 6.7,
+          "p99": 6.7,
+          "max": 6.7
+        },
+        "reconcile": {
+          "n": 5,
+          "p50": 19.7,
+          "p95": 52,
+          "p99": 52,
+          "max": 52
+        },
+        "export": {
+          "n": 5,
+          "p50": 112.8,
+          "p95": 265.6,
+          "p99": 265.6,
+          "max": 265.6
+        },
+        "record-write": {
+          "n": 5,
+          "p50": 6.5,
+          "p95": 7,
+          "p99": 7,
+          "max": 7
+        }
+      }
+    },
+    "throughput": {
+      "workers": 8,
+      "requests": 600,
+      "wallMs": 63502,
+      "requestsPerSecond": 9.4,
+      "p50": 625.1,
+      "p95": 2049.4,
+      "errors": 0
+    },
+    "reliability": {
+      "requests": 100,
+      "wallMs": 11652,
+      "errors": 0,
+      "requestsPerSecond": 8.6,
+      "slowestMs": 11625.5,
+      "rssStartMb": 225,
+      "rssEndMb": 221,
+      "invoicesAfter": 1505,
+      "uniqueIds": 1505,
+      "ledgerBalanced": true
+    }
+  },
+  "ok": true,
+  "finishedAt": "2026-12-10T10:25:41.831Z"
+}

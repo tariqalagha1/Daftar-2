@@ -10,7 +10,7 @@ import express from 'express';
 import { withTransaction, query } from '../db.js';
 import { requireAuth } from '../sessions.js';
 import { can } from '../permissions.js';
-import { ApiError, bad, forbidden, notFound, audit, clientIp } from '../util.js';
+import { ApiError, bad, forbidden, notFound, audit, clientIp, attachmentHeader } from '../util.js';
 import { cleanRecord } from '../record-validation.js';
 import { C_RELATIONAL, isRelational, cSave, cImport, cList, cDelete, cReconcile, mapSqliteError } from '../arch-c.js';
 import { ensureChart, postSaved, assertNotPosted } from '../ledger.js';
@@ -179,7 +179,7 @@ stateRouter.get('/export', requireAuth(), async (req, res, next) => {
     }, companyId);
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename="daftar-${c[0]?.name?.replace(/[^\w\u0600-\u06FF-]+/g, '_') || 'company'}-${stamp}.json"`);
+    res.setHeader('Content-Disposition', attachmentHeader(`daftar-${c[0]?.name || 'company'}-${stamp}.json`, `daftar-company-${stamp}.json`));
     res.send(JSON.stringify({ app: 'daftar', format: 1, exportedAt: new Date().toISOString(), company: { id: companyId, ...c[0] }, entities: ENTITIES, records: data }, null, 2));
     await audit('records.exported', { userId: req.auth.user.id, companyId, meta: { records: data.length }, ip: clientIp(req) });
   } catch (err) { next(err); }

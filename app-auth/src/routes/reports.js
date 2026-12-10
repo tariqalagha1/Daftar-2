@@ -10,7 +10,7 @@ import express from 'express';
 import { withTransaction } from '../db.js';
 import { requireAuth } from '../sessions.js';
 import { can } from '../permissions.js';
-import { ApiError, forbidden, audit, clientIp } from '../util.js';
+import { ApiError, forbidden, audit, clientIp, attachmentHeader } from '../util.js';
 import { REPORTS, vatReturn } from '../reports.js';
 import { postAll, ensureChart } from '../ledger.js';
 import { toCsv } from '../csv.js';
@@ -68,7 +68,7 @@ reportsRouter.get('/:name.csv', requireAuth(), async (req, res, next) => {
     const csv = toCsv(out);
     await audit('report.exported', { userId: req.auth.user.id, companyId, meta: { report: name, bytes: Buffer.byteLength(csv) }, ip: clientIp(req) });
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename="${name}-${companyId.slice(0, 8)}.csv"`);
+    res.setHeader('Content-Disposition', attachmentHeader(`${name}-${companyId.slice(0, 8)}.csv`));
     res.send('\ufeff' + csv);
   } catch (err) { next(err); }
 });

@@ -1,0 +1,96 @@
+{
+  "startedAt": "2026-12-10T10:11:18.568Z",
+  "host": "local",
+  "node": "v24.13.1",
+  "seed": {
+    "invoices": 1500,
+    "customers": 400
+  },
+  "phases": {
+    "seed": {
+      "ms": 13421,
+      "rows": 1900,
+      "rowsPerSecond": 142,
+      "invoices": 1500,
+      "customers": 400,
+      "quarantined": 0
+    },
+    "latency": {
+      "iterationsPerRoute": 10,
+      "ms": {
+        "state": {
+          "n": 10,
+          "p50": 1245.5,
+          "p95": 2336.6,
+          "p99": 2336.6,
+          "max": 2336.6
+        },
+        "reports-index": {
+          "n": 10,
+          "p50": 3.1,
+          "p95": 5.4,
+          "p99": 5.4,
+          "max": 5.4
+        },
+        "vat-return": {
+          "n": 10,
+          "p50": 142,
+          "p95": 300.7,
+          "p99": 300.7,
+          "max": 300.7
+        },
+        "trial-balance-csv": {
+          "n": 10,
+          "p50": 4.7,
+          "p95": 14.3,
+          "p99": 14.3,
+          "max": 14.3
+        },
+        "reconcile": {
+          "n": 10,
+          "p50": 13.4,
+          "p95": 169.5,
+          "p99": 169.5,
+          "max": 169.5
+        },
+        "export": {
+          "n": 10,
+          "p50": 1634.9,
+          "p95": 2106,
+          "p99": 2106,
+          "max": 2106
+        },
+        "record-write": {
+          "n": 10,
+          "p50": 22.6,
+          "p95": 112.3,
+          "p99": 112.3,
+          "max": 112.3
+        }
+      }
+    },
+    "throughput": {
+      "workers": 8,
+      "requests": 600,
+      "wallMs": 184678,
+      "requestsPerSecond": 3.2,
+      "p50": 1930.8,
+      "p95": 6299.9,
+      "errors": 0
+    },
+    "reliability": {
+      "requests": 200,
+      "wallMs": 24806,
+      "errors": 0,
+      "requestsPerSecond": 8.1,
+      "slowestMs": 14319.7,
+      "rssStartMb": 304,
+      "rssEndMb": 304,
+      "invoicesAfter": 1510,
+      "uniqueIds": 1510,
+      "ledgerBalanced": true
+    }
+  },
+  "ok": true,
+  "finishedAt": "2026-12-10T10:16:01.714Z"
+}

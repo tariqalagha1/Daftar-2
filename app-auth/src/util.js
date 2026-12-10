@@ -140,6 +140,21 @@ export function validateMobile(mobile) {
   return { ok: true, mobile: raw };
 }
 
+/**
+ * Build a Content-Disposition header that survives non-Latin-1 names.
+ *
+ * Node rejects any character above 0xFF in a header value, so an Arabic company
+ * name in `filename="..."` throws ERR_INVALID_CHAR and the download 500s. RFC 6266/
+ * 5987 lets us keep a plain ASCII fallback for old clients and carry the real name
+ * percent-encoded in `filename*`, which every current browser honours.
+ */
+export function attachmentHeader(filename, fallback = 'download') {
+  const raw = String(filename || fallback);
+  const ascii = raw.replace(/[^\w.-]+/g, '_').replace(/_{2,}/g, '_').slice(0, 120) || fallback;
+  const encoded = encodeURIComponent(raw).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+  return `attachment; filename="${ascii}"; filename*=UTF-8''${encoded}`;
+}
+
 export const normalizeLocale = (l) => (String(l || '').toLowerCase().startsWith('en') ? 'en' : 'ar');
 
 // ---------------------------------------------------------------------------
