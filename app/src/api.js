@@ -136,6 +136,8 @@ export const api = {
     request('POST', '/api/auth/login', { body: { email, password, remember: remember !== false, device: 'Electron' } }),
   me: () => request('GET', '/api/auth/me'),
   logout: () => request('POST', '/api/auth/logout', { body: {} }),
+  // Only restores an account its owner deactivated; admin suspensions refuse.
+  restoreAccount: ({ email, password }) => request('POST', '/api/auth/restore', { body: { email, password } }),
   logoutAll: () => request('POST', '/api/auth/logout-all', { body: {} }),
   sessions: () => request('GET', '/api/auth/sessions'),
   revokeSession: (id) => request('DELETE', `/api/auth/sessions/${encodeURIComponent(id)}`),
@@ -148,12 +150,53 @@ export const api = {
   updateProfile: (patch) => request('PATCH', '/api/auth/profile', { body: patch }),
   switchCompany: (companyId) => request('POST', '/api/auth/switch-company', { body: { companyId } }),
 
+  /* ---- notification centre: every row is derived server-side from real
+     invoices, payments and stock, never invented in the interface ---- */
+  notifications: ({ companyId, unread = false, limit = 30, before = null } = {}) =>
+    request('GET', `/api/notifications${qs({ companyId, unread: unread ? 1 : undefined, limit, before })}`),
+  notificationCount: (companyId) =>
+    request('GET', `/api/notifications/count${qs({ companyId })}`),
+  refreshNotifications: (companyId) =>
+    request('POST', '/api/notifications/refresh', { body: { companyId } }),
+  markNotifications: ({ companyId, ids = null, all = false }) =>
+    request('POST', '/api/notifications/read', { body: { companyId, ids, all } }),
+
   /* ---- companies & business data ---- */
   companies: () => request('GET', '/api/companies'),
   createCompany: (body) => request('POST', '/api/companies', { body }),
   updateCompany: (id, patch) => request('PATCH', `/api/companies/${encodeURIComponent(id)}`, { body: patch }),
   companyMembers: (id) => request('GET', `/api/companies/${encodeURIComponent(id)}/members`),
   inviteMember: (id, body) => request('POST', `/api/companies/${encodeURIComponent(id)}/members`, { body }),
+
+  /* ---- company administration (M01-02) ---- */
+  adminOverview: (cid) => request('GET', `/api/companies/${encodeURIComponent(cid)}/admin/overview`),
+  adminMembers: (cid) => request('GET', `/api/companies/${encodeURIComponent(cid)}/admin/members`),
+  adminSetRole: (cid, userId, role) => request('PATCH', `/api/companies/${encodeURIComponent(cid)}/admin/members/${encodeURIComponent(userId)}`, { body: { role } }),
+  adminSuspend: (cid, userId) => request('POST', `/api/companies/${encodeURIComponent(cid)}/admin/members/${encodeURIComponent(userId)}/suspend`, { body: {} }),
+  adminReactivate: (cid, userId) => request('POST', `/api/companies/${encodeURIComponent(cid)}/admin/members/${encodeURIComponent(userId)}/reactivate`, { body: {} }),
+  adminInvitations: (cid) => request('GET', `/api/companies/${encodeURIComponent(cid)}/admin/invitations`),
+  adminRevokeInvitation: (cid, id) => request('DELETE', `/api/companies/${encodeURIComponent(cid)}/admin/invitations/${encodeURIComponent(id)}`),
+  adminResendInvitation: (cid, id) => request('POST', `/api/companies/${encodeURIComponent(cid)}/admin/invitations/${encodeURIComponent(id)}/resend`, { body: {} }),
+  adminSessions: (cid) => request('GET', `/api/companies/${encodeURIComponent(cid)}/admin/sessions`),
+  adminRevokeSession: (cid, sid) => request('DELETE', `/api/companies/${encodeURIComponent(cid)}/admin/sessions/${encodeURIComponent(sid)}`),
+  adminAudit: (cid, params = {}) => request('GET', `/api/companies/${encodeURIComponent(cid)}/admin/audit${qs(params)}`),
+
+  /* ---- company settings, mail, preferences, own sessions (M01-02) ---- */
+  settings: (cid) => request('GET', `/api/companies/${encodeURIComponent(cid)}/settings`),
+  saveSettings: (cid, patch) => request('PATCH', `/api/companies/${encodeURIComponent(cid)}/settings`, { body: patch }),
+  uploadLogo: (cid, dataUrl) => request('PUT', `/api/companies/${encodeURIComponent(cid)}/settings/logo`, { body: { dataUrl } }),
+  mail: (cid) => request('GET', `/api/companies/${encodeURIComponent(cid)}/mail`),
+  saveMail: (cid, patch) => request('PUT', `/api/companies/${encodeURIComponent(cid)}/mail`, { body: patch }),
+  testMail: (cid) => request('POST', `/api/companies/${encodeURIComponent(cid)}/mail/test`, { body: {} }),
+  sendTestMail: (cid, to) => request('POST', `/api/companies/${encodeURIComponent(cid)}/mail/send-test`, { body: { to } }),
+  mailQueue: (cid) => request('GET', `/api/companies/${encodeURIComponent(cid)}/mail/queue`),
+  retryMailQueue: (cid) => request('POST', `/api/companies/${encodeURIComponent(cid)}/mail/queue/retry`, { body: {} }),
+  preferences: () => request('GET', '/api/me/preferences'),
+  savePreferences: (patch) => request('PATCH', '/api/me/preferences', { body: patch }),
+  mySessions: () => request('GET', '/api/me/sessions'),
+  revokeMySession: (sid) => request('DELETE', `/api/me/sessions/${encodeURIComponent(sid)}`),
+  revokeOtherSessions: () => request('POST', '/api/me/sessions/revoke-others', { body: {} }),
+  deactivateAccount: (password) => request('POST', '/api/me/deactivate', { body: { password } }),
 
   state: () => request('GET', '/api/state'),
   saveRecords: (entity, records) => request('POST', '/api/state/records', { body: { entity, records } }),

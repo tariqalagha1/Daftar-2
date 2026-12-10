@@ -18,8 +18,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { createRequire } from 'node:module';
 import { config } from './config.js';
+import { runMigrations } from './migrate.js';
 
 // The native driver has to match the *runtime* ABI. Under plain Node the
 // node_modules copy works; inside Electron that binary is the wrong ABI, so the
@@ -35,6 +37,8 @@ const JSON_COLUMNS = new Set(['data', 'meta', 'entity_counts', 'profile', 'setti
 import { appendFileSync as __af } from 'node:fs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+let migratedOnce = false;
 
 // ---------------------------------------------------------------------------
 // SQL translation: PostgreSQL dialect -> SQLite dialect
@@ -159,6 +163,17 @@ function openConnection() {
   // idempotent, so opening an older database upgrades it in place.
   const functional = path.join(config.root, 'db', 'functional.sql');
   if (fs.existsSync(functional)) db.exec(fs.readFileSync(functional, 'utf8'));
+  // Versioned migrations: additive ALTERs that cannot be expressed with
+  // IF NOT EXISTS. Runs once per process, transactionally, with a backup.
+  if (!migratedOnce) {
+    runMigrations(db, {
+      file: pool.file,
+      root: config.root,
+      dataDir: process.env.DAFTAR_DATA_DIR || path.join(config.root, 'data'),
+      log: (m) => console.log(m),
+    });
+    migratedOnce = true;
+  }
   pool.all.push(db);
   return db;
 }
@@ -217,7 +232,16 @@ pool.end = async () => {
 };
 pool.on = () => pool;
 
+// The connection of the transaction currently running in this async context.
+const txStorage = new AsyncLocalStorage();
+
 export async function query(text, params = []) {
+  // Inside a transaction every plain query() must run on the pinned
+  // transaction connection. Otherwise the callback would borrow a second
+  // pooled connection, which blocks on the BEGIN IMMEDIATE write lock held by
+  // the first (SQLITE_BUSY) and the transaction can never commit.
+  const tx = txStorage.getStore();
+  if (tx) return tx.query(text, params);
   const db = await acquire();
   try {
     const { text: sql, order } = translate(text);
@@ -238,11 +262,17 @@ export async function query(text, params = []) {
  * caller passes a foreign company_id in the payload.
  */
 export async function withTransaction(fn, companyId = null) {
+  // Re-entrant: a transaction helper called from inside an open transaction
+  // (e.g. audit() during a settings write) joins it instead of opening a
+  // second connection that would deadlock on the write lock.
+  const active = txStorage.getStore();
+  if (active) return fn(active);
   const db = await acquire();
   db.__tenant = companyId || null;
   try {
     db.exec('BEGIN IMMEDIATE');
-    const out = await fn(new TxClient(db));
+    const client = new TxClient(db);
+    const out = await txStorage.run(client, () => fn(client));
     db.exec('COMMIT');
     return out;
   } catch (err) {

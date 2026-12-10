@@ -37,6 +37,62 @@ const freePort = () => new Promise((resolve, reject) => {
 });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/**
+ * Local SMTP capture. Production deliberately has no development outbox, so the
+ * verifier exercises the real SMTP delivery path instead of weakening that
+ * guarantee. Only a message addressed to THIS registration and carrying the
+ * `verify` template may supply the token.
+ */
+const captures = [];
+const smtpServer = net.createServer((sock) => {
+  let buf = '';
+  let inData = false;
+  let authStage = 0;
+  let rcpt = [];
+  let raw = '';
+  const send = (s) => sock.write(`${s}\r\n`);
+  send('220 verify.local ESMTP');
+  sock.on('data', (chunk) => {
+    buf += String(chunk);
+    if (authStage) {
+      // Base64 credential lines (AUTH LOGIN), never echoed or logged.
+      const end = buf.indexOf('\r\n');
+      if (end === -1) return;
+      buf = buf.slice(end + 2);
+      if (authStage === 1) { authStage = 2; send('334 UGFzc3dvcmQ6'); } else { authStage = 0; send('235 2.7.0 Authentication successful'); }
+      return;
+    }
+    let idx;
+    while ((idx = buf.indexOf('\r\n')) !== -1) {
+      const line = buf.slice(0, idx);
+      buf = buf.slice(idx + 2);
+      if (inData) {
+        if (line === '.') {
+          inData = false;
+          captures.push({ rcpt: [...rcpt], raw });
+          raw = ''; rcpt = [];
+          send('250 2.0.0 Ok: queued');
+        } else {
+          raw += `${line.startsWith('..') ? line.slice(1) : line}\r\n`;
+        }
+        continue;
+      }
+      const verb = line.split(/\s+/)[0].toUpperCase();
+      if (verb === 'EHLO' || verb === 'HELO') { ['250-verify.local', '250-AUTH LOGIN', '250 8BITMIME'].forEach(send); }
+      else if (verb === 'AUTH') { authStage = 1; send('334 VXNlcm5hbWU6'); }
+      else if (verb === 'MAIL') send('250 2.1.0 Ok');
+      else if (verb === 'RCPT') { rcpt.push(line.slice(line.indexOf(':') + 1).replace(/[<>\s]/g, '')); send('250 2.1.5 Ok'); }
+      else if (verb === 'DATA') { inData = true; send('354 End data with <CR><LF>.<CR><LF>'); }
+      else if (verb === 'RSET') { rcpt = []; raw = ''; send('250 2.0.0 Ok'); }
+      else if (verb === 'QUIT') { send('221 2.0.0 Bye'); sock.end(); }
+      else send('250 2.0.0 Ok');
+    }
+  });
+  sock.on('error', () => {});
+});
+const SMTP_PORT = await freePort();
+await new Promise((r) => smtpServer.listen(SMTP_PORT, '127.0.0.1', r));
+
 const PORT = await freePort();
 const BASE = `http://127.0.0.1:${PORT}`;
 const child = spawn(ELEC, [SERVER], {
@@ -50,6 +106,13 @@ const child = spawn(ELEC, [SERVER], {
     DAFTAR_SQLITE_PATH: path.join(DATA, 'daftar2.sqlite'),
     DAFTAR_SQLITE_MODULE: MODULE,
     OUTBOX_DIR: path.join(DATA, 'mail'),
+    SMTP_HOST: '127.0.0.1',
+    SMTP_PORT: String(SMTP_PORT),
+    SMTP_USER: 'verify',
+    SMTP_PASS: 'verify',
+    SMTP_REQUIRE_TLS: 'false',
+    SMTP_SECURE: 'false',
+    SMTP_FROM_EMAIL: 'no-reply@daftar.app',
     NODE_ENV: 'production',
   },
   stdio: ['ignore', 'pipe', 'pipe'],
@@ -95,16 +158,28 @@ console.log('REGISTER', reg.status);
 if (reg.status !== 200 && reg.status !== 201) { console.log(reg.text.slice(0, 400)); child.kill('SIGKILL'); process.exit(2); }
 
 const mailDir = path.join(DATA, 'mail');
+// Wait for the captured SMTP message addressed to THIS registration and tagged
+// with the verify template; any other delivery is ignored rather than mined for
+// a token.
+const qpDecode = (s) => String(s)
+  .replace(/=\r?\n/g, '')
+  .replace(/=([0-9A-Fa-f]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+const headerOf = (raw, name) => {
+  const m = String(raw).match(new RegExp(`^${name}:[ \\t]*(.*(?:\\r?\\n[ \\t].*)*)`, 'im'));
+  return m ? m[1].replace(/\r?\n[ \t]+/g, ' ').trim() : '';
+};
 let mail = null;
-for (let i = 0; i < 40 && !mail; i += 1) {
-  const files = fs.existsSync(mailDir) ? fs.readdirSync(mailDir).filter((f) => f.endsWith('.json')).sort() : [];
-  if (files.length) mail = JSON.parse(fs.readFileSync(path.join(mailDir, files[files.length - 1]), 'utf8'));
+for (let i = 0; i < 80 && !mail; i += 1) {
+  mail = captures.find((c) => c.rcpt.some((r) => r.toLowerCase() === email.toLowerCase())
+    && headerOf(c.raw, 'X-Daftar-Template').toLowerCase() === 'verify');
   if (!mail) await sleep(150);
 }
-const url = mail?.vars?.url || mail?.meta?.url || '';
-const token = (String(url).match(/token=([A-Za-z0-9._~-]+)/) || [])[1];
-console.log('VERIFY TOKEN', token ? `${token.slice(0, 8)}… (${token.length} chars)` : 'MISSING');
-if (!token) { console.log(String(mail).slice(0, 500)); child.kill('SIGKILL'); process.exit(2); }
+const body = mail ? qpDecode(mail.raw) : '';
+const url = (body.match(/https?:\/\/[^\s"'<>]+token=[A-Za-z0-9._~-]+/) || [''])[0];
+const token = (url.match(/token=([A-Za-z0-9._~-]+)/) || [])[1];
+console.log('VERIFY TOKEN', token ? `${token.slice(0, 8)}… (${token.length} chars)` : 'MISSING',
+  mail ? `(to=${mail.rcpt.join(',')} template=${headerOf(mail.raw, 'X-Daftar-Template')})` : `(no verify mail; captured=${captures.length})`);
+if (!token) { console.log(String(captures[0]?.raw || '').slice(0, 600)); child.kill('SIGKILL'); process.exit(2); }
 
 const ver = await api('POST', '/api/auth/verify', { body: { token } });
 console.log('VERIFY', ver.status, ver.json?.ok);

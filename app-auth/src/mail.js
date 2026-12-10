@@ -4,34 +4,46 @@ import nodemailer from 'nodemailer';
 import { config, smtpConfigured } from './config.js';
 import { query } from './db.js';
 
-let transport = null;
-function getTransport() {
-  if (!smtpConfigured) return null;
-  if (!transport) {
-    transport = nodemailer.createTransport({
-      host: config.smtp.host,
-      port: config.smtp.port,
-      secure: config.smtp.secure,
-      requireTLS: config.smtp.requireTls,
-      auth: { user: config.smtp.user, pass: config.smtp.pass },
-      pool: true,
-      maxConnections: 3,
-      connectionTimeout: 15_000,
-      greetingTimeout: 15_000,
-      socketTimeout: 20_000,
-    });
-  }
-  return transport;
+const transports = new Map();
+
+function buildTransport(cfg) {
+  const key = `${cfg.host}:${cfg.port}:${cfg.secure ? 1 : 0}:${cfg.user}`;
+  if (transports.has(key)) return transports.get(key);
+  const t = nodemailer.createTransport({
+    host: cfg.host,
+    port: cfg.port,
+    secure: Boolean(cfg.secure),
+    requireTLS: cfg.requireTls !== false,
+    auth: { user: cfg.user, pass: cfg.pass },
+    pool: true,
+    maxConnections: 3,
+    connectionTimeout: 15_000,
+    greetingTimeout: 15_000,
+    socketTimeout: 20_000,
+  });
+  transports.set(key, t);
+  return t;
 }
 
-export async function verifySmtp() {
-  const t = getTransport();
+/** Installation transport (env SMTP) — used for authentication mail only. */
+function getTransport() {
+  if (!smtpConfigured) return null;
+  return buildTransport({ ...config.smtp, requireTls: config.smtp.requireTls });
+}
+
+/**
+ * Verify either the installation transport or a caller-supplied company
+ * transport. Never logs or returns the password.
+ */
+export async function verifySmtp(override = null) {
+  const t = override ? buildTransport({ ...override, requireTls: override.requireTls !== false }) : getTransport();
   if (!t) return { ok: false, reason: 'smtp_not_configured' };
+  const target = override ? { host: override.host, port: override.port } : { host: config.smtp.host, port: config.smtp.port };
   try {
     await t.verify();
-    return { ok: true, host: config.smtp.host, port: config.smtp.port };
+    return { ok: true, ...target };
   } catch (err) {
-    return { ok: false, reason: err.message };
+    return { ok: false, reason: err.message, ...target };
   }
 }
 
@@ -185,14 +197,18 @@ export function buildEmail(template, locale, vars) {
  * Send one email and always record the outcome in email_log so the delivery
  * status reported to the owner is evidence, not a guess.
  */
-export async function sendEmail({ to, template, locale = 'ar', vars = {}, userId = null, meta = {} }) {
+export async function sendEmail({ to, template, locale = 'ar', vars = {}, userId = null, meta = {}, transport = null, companyId = null }) {
   const msg = buildEmail(template, locale, vars);
-  const record = { status: 'failed', provider: smtpConfigured ? 'brevo-smtp' : 'outbox', messageId: null, error: null };
+  const active = transport || getTransport();
+  const from = transport
+    ? `"${transport.fromName || transport.fromEmail}" <${transport.fromEmail}>`
+    : `"${config.smtp.fromName}" <${config.smtp.fromEmail}>`;
+  const record = { status: 'failed', provider: active ? 'smtp' : 'outbox', messageId: null, error: null };
 
-  if (smtpConfigured) {
+  if (active) {
     try {
-      const info = await getTransport().sendMail({
-        from: `"${config.smtp.fromName}" <${config.smtp.fromEmail}>`,
+      const info = await buildTransport({ ...(transport || config.smtp), requireTls: (transport || config.smtp).requireTls !== false }).sendMail({
+        from,
         to,
         subject: msg.subject,
         text: msg.text,
@@ -208,6 +224,11 @@ export async function sendEmail({ to, template, locale = 'ar', vars = {}, userId
       record.error = err.message;
       console.error(`[mail] ${template} → ${to} failed: ${err.message}`);
     }
+  } else if (config.production) {
+    // Never silently fall back to the development outbox in production.
+    record.provider = 'none';
+    record.error = 'email_not_configured: no SMTP credentials for this company; the development outbox is disabled in production';
+    console.error(`[mail] ${template} → ${to} not sent: ${record.error}`);
   } else {
     // No credentials in this environment: persist the exact message so the flow
     // is inspectable and the owner can hand over SMTP credentials to go live.

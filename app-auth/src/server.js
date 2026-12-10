@@ -16,6 +16,10 @@ import { authRouter } from './routes/auth.js';
 import { companiesRouter } from './routes/companies.js';
 import { stateRouter } from './routes/state.js';
 import { reportsRouter } from './routes/reports.js';
+import { settingsRouter } from './routes/settings.js';
+import { adminRouter } from './routes/admin.js';
+import { notificationsRouter } from './routes/notifications.js';
+import { startQueue } from './mailQueue.js';
 import { ApiError } from './util.js';
 import { verifySmtp } from './mail.js';
 
@@ -98,6 +102,9 @@ app.use('/api/auth', authRouter);
 app.use('/api/companies', companiesRouter);
 app.use('/api/state', stateRouter);
 app.use('/api/reports', reportsRouter);
+app.use('/api', settingsRouter);
+app.use('/api', adminRouter);
+app.use('/api', notificationsRouter);
 
 // Email links point at /v/verify and /v/reset (short, brandable paths).
 app.get('/v/verify', (req, res) => res.redirect(302, `/api/auth/verify-page?${new URLSearchParams(req.query)}`));
@@ -140,6 +147,7 @@ const server = app.listen(config.port, () => {
       : `[api] db=${config.databaseUrl.replace(/:\/\/[^@]*@/, '://[REDACTED]@')}`,
   );
   console.log(`[api] email=${smtpConfigured ? `smtp ${config.smtp.host}:${config.smtp.port} (brevo)` : `local outbox ${config.outboxDir}`}`);
+  startQueue();
   query('SELECT 1').then(() => console.log('[api] database reachable')).catch((e) => {
     console.error('[api] database NOT reachable:', e.message);
   });

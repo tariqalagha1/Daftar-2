@@ -4,6 +4,9 @@ import { toast, rows, refresh, currentCompany, setCurrency } from '../store.js';
 import { useStoreVersion } from '../ui.jsx';
 import { entities } from '../schema.js';
 import { api } from '../api.js';
+import { clearSession } from '../api.js';
+import { navigate } from '../router.jsx';
+import { MailTab, PrefsTab, MySessionsTab, DangerTab } from './AdminTeam.jsx';
 import Icon from '../icons.jsx';
 
 /* Everything on this screen reads from the signed-in account and the company
@@ -131,8 +134,12 @@ export default function Settings() {
             ['profile', isAr ? 'المستخدم' : 'User'],
             ['security', isAr ? 'الأمان' : 'Security'],
             ['business', isAr ? 'المنشأة' : 'Business'],
+            ['email', isAr ? 'البريد' : 'Email'],
+            ['sessions', isAr ? 'الجلسات' : 'Sessions'],
+            ['prefs', isAr ? 'التفضيلات' : 'Preferences'],
             ['appearance', isAr ? 'المظهر' : 'Appearance'],
             ['data', isAr ? 'البيانات' : 'Data'],
+            ['danger', isAr ? 'إيقاف الحساب' : 'Deactivate'],
           ].map(([k, label]) => (
             <button key={k} className={tab === k ? 'on' : ''} onClick={() => { setTab(k); setNote(''); }}>
               {label}
@@ -287,6 +294,13 @@ export default function Settings() {
                 <Icon name="refresh" size={16} /> {isAr ? 'إعادة التحميل من الخادم' : 'Reload from the server'}
               </button>
             </div>
+          )}
+
+          {tab === 'email' && <MailTab companyId={activeCompanyId} isAr={isAr} />}
+          {tab === 'sessions' && <MySessionsTab isAr={isAr} />}
+          {tab === 'prefs' && <PrefsTab isAr={isAr} />}
+          {tab === 'danger' && (
+            <DangerTab isAr={isAr} onDeactivated={() => { clearSession(); navigate('/login'); }} />
           )}
 
           {note && <p className="err-line" style={{ marginTop: 12 }} role="alert">{note}</p>}

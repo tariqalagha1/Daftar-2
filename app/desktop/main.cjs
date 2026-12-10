@@ -136,6 +136,23 @@ async function proxyApi(request) {
   return new Response(Buffer.from(await res.arrayBuffer()), { status: res.status, headers: out });
 }
 
+// No inline script, no remote script, no plugin, no frame: the window only ever
+// runs the bundle that shipped inside the installer. Style attributes stay
+// allowed because the UI positions a few things inline.
+const CSP = [
+  "default-src 'self' daftar2:",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: daftar2:",
+  "font-src 'self' data:",
+  "connect-src 'self' daftar2:",
+  "media-src 'self' data: blob:",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+
 async function serve(request) {
   const url = new URL(request.url);
   if (url.hostname === 'api') return proxyApi(request);
@@ -146,7 +163,9 @@ async function serve(request) {
   if (!file) return new Response('dist/ is missing — run npm run build', { status: 404 });
   const body = await fsp.readFile(file);
   const type = TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream';
-  return new Response(body, { headers: { 'content-type': type } });
+  const headers = { 'content-type': type };
+  if (type.startsWith('text/html')) headers['content-security-policy'] = CSP;
+  return new Response(body, { headers });
 }
 
 // Laptops are often narrower than 1440x940, so the window never opens bigger
@@ -226,6 +245,9 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      webSecurity: true,
+      allowRunningInsecureContent: false,
+      webviewTag: false,
       spellcheck: false,
       preload: path.join(__dirname, 'preload.cjs'),
       // Sandboxed preloads cannot read env vars, so the API address travels
@@ -241,6 +263,10 @@ function createWindow() {
     if (saved && saved.maximized) win.maximize();
   });
   win.setMenuBarVisibility(false);
+  // This window has no business asking for the camera, the microphone, the
+  // location or OS notifications; refuse every request and every check.
+  win.webContents.session.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
+  win.webContents.session.setPermissionCheckHandler(() => false);
   // The program keeps its own title per screen; a page may not rename the window.
   win.on('page-title-updated', (ev) => ev.preventDefault());
   // Anything that wants a browser window gets the person's browser instead.

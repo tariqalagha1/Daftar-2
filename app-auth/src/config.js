@@ -50,6 +50,10 @@ export const config = {
     requireTls: bool(process.env.SMTP_REQUIRE_TLS, true),
   },
   outboxDir: process.env.OUTBOX_DIR || path.join(root, 'data', 'outbox'),
+  // Production mode disables every development-only shortcut: the file outbox
+  // and the packaged verifier's test hooks are never reachable when true.
+  production: bool(process.env.DAFTAR_PRODUCTION, process.env.NODE_ENV === 'production'),
+  dataDir: process.env.DAFTAR_DATA_DIR || path.join(root, 'data'),
   trustProxy: bool(process.env.TRUST_PROXY, true),
   registrationOpen: bool(process.env.REGISTRATION_OPEN, true),
   corsOrigins: (process.env.CORS_ORIGINS || '*').split(',').map((s) => s.trim()).filter(Boolean),

@@ -25,10 +25,19 @@ const stagedAuth = path.join(stage, 'app-auth');
 const out = path.join(appDir, 'release');
 const pkg = JSON.parse(readFileSync(path.join(appDir, 'package.json'), 'utf8'));
 
-if (!existsSync(path.join(desktop, 'dist', 'index.html'))) {
-  console.error('desktop/dist/index.html is missing — run `npm run build` in the app folder first.');
+const freshDist = path.join(appDir, 'dist');
+if (!existsSync(path.join(freshDist, 'index.html'))) {
+  console.error('dist/index.html is missing — run `npm run build` in the app folder first.');
   process.exit(1);
 }
+
+// The packager ships `desktop/` wholesale, so the renderer must be copied into
+// desktop/dist for every package run. Skipping this shipped a stale renderer
+// (new routes were built into dist/ but never reached the .app).
+const shippedDist = path.join(desktop, 'dist');
+console.log('syncing renderer -> desktop/dist …');
+rmSync(shippedDist, { recursive: true, force: true });
+cpSync(freshDist, shippedDist, { recursive: true });
 
 console.log('staging app-auth …');
 rmSync(stage, { recursive: true, force: true });

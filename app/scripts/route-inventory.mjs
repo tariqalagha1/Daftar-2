@@ -20,6 +20,7 @@ function screenFor(p) {
   if (p === '/Dashboard') return 'Dashboard';
   if (p === '/settings') return 'Settings';
   if (p === '/reports') return 'Reports';
+  if (p === '/Admin') return 'Admin';
   if (p === '/' || p === '/login' || p === '/Signup') return 'Auth';
   const match = entities
     .map((e) => ({ e, rest: p.startsWith(e.path) ? p.slice(e.path.length) : null }))

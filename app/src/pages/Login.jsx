@@ -83,9 +83,24 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [unverified, setUnverified] = useState(false);
+  const [deactivated, setDeactivated] = useState(false);
   const [notice, setNotice] = useState('');
 
   const valid = isEmail(email) && password.length > 0;
+
+  async function restore() {
+    setBusy(true);
+    setError('');
+    try {
+      await api.restoreAccount({ email: email.trim(), password });
+      setNotice(rtl ? 'تمت استعادة الحساب. يمكنك تسجيل الدخول الآن.' : 'Account restored. You can sign in now.');
+      setDeactivated(false);
+    } catch (err) {
+      setError(err.text ? err.text(lang) : (rtl ? 'تعذّرت استعادة الحساب.' : 'Could not restore this account.'));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function submit(e) {
     e.preventDefault();
@@ -97,6 +112,7 @@ export default function Login() {
     setError('');
     setUnverified(false);
     setNotice('');
+    setDeactivated(false);
     try {
       const res = await api.login({ email: email.trim(), password, remember });
       saveSession(res.token, res.user);
@@ -106,7 +122,10 @@ export default function Login() {
       } catch (err) { /* storage may be blocked */ }
       await enter(res.activeCompanyId);
     } catch (err) {
-      if (err.code === 'email_unverified') {
+      if (err.code === 'account_deactivated') {
+        setDeactivated(true);
+        setError(err.text ? err.text(lang) : c.bad);
+      } else if (err.code === 'email_unverified') {
         setUnverified(true);
         setError(c.unverified);
       } else if (err.code === 'invalid_credentials' || err.status === 401) {
@@ -243,6 +262,17 @@ export default function Login() {
                     <p className="err-line" style={{ marginTop: 10, direction: rtl ? 'rtl' : 'ltr' }} role="alert">
                       {error}
                     </p>
+                  )}
+                  {deactivated && (
+                    <button
+                      type="button"
+                      className="auth-alt"
+                      style={{ marginTop: 10, background: 'none', border: 0, cursor: 'pointer' }}
+                      onClick={restore}
+                      disabled={busy}
+                    >
+                      {rtl ? 'استعادة الحساب' : 'Reactivate account'}
+                    </button>
                   )}
                   {unverified && (
                     <button

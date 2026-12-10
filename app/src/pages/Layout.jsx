@@ -27,6 +27,16 @@ function initialsOf(fullName, isAr) {
   return (first + last).toUpperCase();
 }
 
+function whenLabel(iso, isAr) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  try {
+    return d.toLocaleString(isAr ? 'ar' : 'en', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  } catch (e) {
+    return d.toISOString().slice(0, 10);
+  }
+}
+
 export default function Layout({ children, me }) {
   useStoreVersion();
   const { path } = useRouter();
@@ -50,6 +60,70 @@ export default function Layout({ children, me }) {
   const isHere = (p) => path === p || path.startsWith(`${p}/`);
 
   useEffect(() => subscribeSync(setSync), []);
+
+  /* ---- notification centre: counts and rows come from the server, which
+     derives them from real invoices, payments and stock ---- */
+  const companyId = activeCompany ? activeCompany.id : null;
+  const [notifs, setNotifs] = useState({ items: [], unread: 0, loaded: false, error: null });
+
+  async function loadNotifications({ derive = false } = {}) {
+    if (!companyId) return;
+    if (derive) {
+      // Recompute today's alerts; best effort, because a role that may not
+      // derive still has every right to read what already exists.
+      try { await api.refreshNotifications(companyId); } catch (e) { /* keep listing */ }
+    }
+    try {
+      const res = await api.notifications({ companyId, limit: 30 });
+      setNotifs({ items: res.notifications || [], unread: res.unread || 0, loaded: true, error: null });
+    } catch (err) {
+      setNotifs((prev) => ({ ...prev, loaded: true, error: err }));
+    }
+  }
+
+  useEffect(() => {
+    if (!companyId) {
+      setNotifs({ items: [], unread: 0, loaded: false, error: null });
+      return undefined;
+    }
+    let live = true;
+    loadNotifications({ derive: true });
+    // A quiet count refresh keeps the badge honest between list loads.
+    const timer = setInterval(() => {
+      api.notificationCount(companyId)
+        .then((res) => { if (live) setNotifs((prev) => ({ ...prev, unread: res.unread || 0 })); })
+        .catch(() => { /* offline: the next tick retries */ });
+    }, 60000);
+    return () => { live = false; clearInterval(timer); };
+  }, [companyId]);
+
+  async function openNotification(n) {
+    setPop(null);
+    try {
+      await api.markNotifications({ companyId, ids: [n.id] });
+      setNotifs((prev) => ({
+        ...prev,
+        items: prev.items.map((x) => (x.id === n.id ? { ...x, read_at: x.read_at || new Date().toISOString() } : x)),
+        unread: Math.max(0, prev.unread - (n.read_at ? 0 : 1)),
+      }));
+    } catch (e) { /* reading it must not block the jump */ }
+    const link = String(n.link || '');
+    const deep = link.match(/^(\/[^/]+)\/([^/?#]+)$/);
+    // Alerts link to the record (/invoices/<id>); the screen wants /path/view?id=
+    if (deep) navigate(`${deep[1]}/view?id=${encodeURIComponent(deep[2])}`);
+    else navigate(link || '/Dashboard');
+  }
+
+  async function markAllRead() {
+    try {
+      const res = await api.markNotifications({ companyId, all: true });
+      setNotifs((prev) => ({
+        ...prev,
+        unread: res.unread || 0,
+        items: prev.items.map((x) => ({ ...x, read_at: x.read_at || new Date().toISOString() })),
+      }));
+    } catch (e) { /* the badge keeps its count until the server agrees */ }
+  }
 
   async function logout() {
     try {
@@ -133,6 +207,10 @@ export default function Layout({ children, me }) {
                   <span>{isAr ? e.ar : e.en}</span>
                 </a>
               ))}
+            <a href="/Admin" className={`menu-item${path === '/Admin' ? ' active' : ''}`}>
+              <Icon name="users" />
+              <span>{isAr ? 'الإدارة' : 'Administration'}</span>
+            </a>
             <a href="/settings" className={`menu-item${path === '/settings' ? ' active' : ''}`}>
               <Icon name="settings" />
               <span>{t('openSettings')}</span>
@@ -195,11 +273,17 @@ export default function Layout({ children, me }) {
           <div className="top-actions">
             <button
               className="icon-btn"
-              aria-label={t('notifications')}
-              onClick={() => setPop(pop === 'bell' ? null : 'bell')}
+              aria-label={notifs.unread > 0
+                ? `${t('notifications')}: ${notifs.unread} ${t('unreadNotifications')}`
+                : t('notifications')}
+              onClick={() => {
+                const next = pop === 'bell' ? null : 'bell';
+                setPop(next);
+                if (next === 'bell') loadNotifications();
+              }}
             >
               <Icon name="bell" />
-              <span className="badge-dot" />
+              {notifs.unread > 0 && <span className="badge-dot" />}
             </button>
             <button
               className="icon-btn"
@@ -219,6 +303,36 @@ export default function Layout({ children, me }) {
             </button>
           </div>
         </header>
+
+        {pop === 'bell' && (
+          <div className="popover notif-popover">
+            <div className="notif-head">
+              <h4>{t('notifications')}</h4>
+              {notifs.unread > 0 && (
+                <button className="notif-mark-all" onClick={markAllRead}>{t('markAllRead')}</button>
+              )}
+            </div>
+            {notifs.error && <p className="notif-empty">{t('notificationsUnavailable')}</p>}
+            {!notifs.error && notifs.loaded && notifs.items.length === 0 && (
+              <p className="notif-empty">{t('noNotifications')}</p>
+            )}
+            {notifs.items.map((n) => {
+              const body = isAr ? (n.body_ar || n.body_en) : (n.body_en || n.body_ar);
+              return (
+                <button
+                  key={n.id}
+                  className={`notif-item${n.read_at ? ' is-read' : ''} sev-${n.severity || 'info'}`}
+                  onClick={() => openNotification(n)}
+                  title={n.link || ''}
+                >
+                  <span className="notif-title">{isAr ? (n.title_ar || n.title_en) : (n.title_en || n.title_ar)}</span>
+                  {body ? <span className="notif-body">{body}</span> : null}
+                  <span className="notif-when">{whenLabel(n.created_at, isAr)}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {pop === 'user' && (
           <div className="popover">

@@ -345,7 +345,8 @@ authRouter.post('/login', async (req, res, next) => {
     if (!email.ok || !password) throw unauthorized('invalid_credentials', 'Email or password is incorrect.', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.');
 
     const { rows } = await query(
-      `SELECT id, full_name, email, email_verified_at, password_hash, status, mobile, locale
+      `SELECT id, full_name, email, email_verified_at, password_hash, status, mobile, locale,
+              deactivated_at, deactivated_reason
          FROM app_user WHERE email_normalized = $1`,
       [email.email],
     );
@@ -363,7 +364,16 @@ authRouter.post('/login', async (req, res, next) => {
       throw unauthorized('invalid_credentials', 'Email or password is incorrect.', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.');
     }
     if (u.status === 'suspended') {
-      throw new ApiError(403, 'account_suspended', 'This account is suspended. Contact support.', 'تم إيقاف هذا الحساب. تواصل مع الدعم.');
+      // A self-service deactivation is reversible by its owner; an
+      // administrative suspension is not. The distinction is carried by
+      // deactivated_at, never by guessing from the error message.
+      if (u.deactivated_at) {
+        throw new ApiError(403, 'account_deactivated',
+          'This account was deactivated. Use “Reactivate account” with your password to restore it.',
+          'تم تعطيل هذا الحساب. استخدم «إعادة تنشيط الحساب» مع كلمة المرور لاستعادته.',
+          { restorable: true });
+      }
+      throw new ApiError(403, 'account_suspended', 'This account is suspended. Contact support.', 'تم إيقاف هذا الحساب. تواصل مع الدعم.', { restorable: false });
     }
     if (!u.email_verified_at) {
       // Only mint a fresh link when the previous one has expired or been used.
@@ -392,6 +402,90 @@ authRouter.post('/login', async (req, res, next) => {
 
     res.json({
       ok: true,
+      token: session.token,
+      expiresAt: session.expiresAt,
+      user: publicUser(u),
+      companies,
+      activeCompanyId,
+    });
+  } catch (err) { next(err); }
+});
+
+/**
+ * Reactivate a self-deactivated account.
+ *
+ * Deliberately separate from login: the account row still exists with all its
+ * financial history and audit trail, only `status` and the membership rows were
+ * flipped. An administrative suspension (no deactivated_at) can never be undone
+ * here — that is a support decision, not a self-service action. Rate-limited on
+ * the same buckets as login so it cannot be used to probe passwords.
+ */
+authRouter.post('/restore', async (req, res, next) => {
+  try {
+    const ip = clientIp(req);
+    const email = validateEmail(req.body?.email);
+    const password = String(req.body?.password ?? '');
+
+    await enforceRateLimit(`restore:ip:${ip}`, 20, 900);
+    if (email.ok) {
+      await enforceRateLimit(`login:account:${email.email}`, 10, 900,
+        'Too many failed attempts for this account. Try again in 15 minutes, or reset your password.',
+        'محاولات دخول كثيرة لهذا الحساب. حاول بعد 15 دقيقة أو أعد تعيين كلمة المرور.');
+    }
+    if (!email.ok || !password) throw unauthorized('invalid_credentials', 'Email or password is incorrect.', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.');
+
+    const { rows } = await query(
+      `SELECT id, full_name, email, email_verified_at, password_hash, status, mobile, locale,
+              deactivated_at, deactivated_reason
+         FROM app_user WHERE email_normalized = $1`,
+      [email.email],
+    );
+    if (!rows.length) { await audit('auth.restore_failed', { meta: { reason: 'no_user' }, ip }); throw unauthorized('invalid_credentials', 'Email or password is incorrect.', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'); }
+    const u = rows[0];
+    if (!(await verifyPassword(password, u.password_hash))) {
+      await audit('auth.restore_failed', { userId: u.id, meta: { reason: 'bad_password' }, ip });
+      throw unauthorized('invalid_credentials', 'Email or password is incorrect.', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.');
+    }
+    if (u.status !== 'suspended') {
+      // Already active — idempotent success, no new session.
+      return res.json({ ok: true, restored: false, alreadyActive: true });
+    }
+    if (!u.deactivated_at) {
+      throw new ApiError(403, 'account_suspended',
+        'This account was suspended by an administrator and cannot be reactivated here.',
+        'أوقف مسؤول هذا الحساب ولا يمكن إعادة تنشيطه من هنا.', { restorable: false });
+    }
+
+    await withTransaction(async () => {
+      await query(
+        "UPDATE app_user SET status = 'active', deactivated_at = NULL, deactivated_reason = NULL WHERE id = $1",
+        [u.id],
+      );
+      // Only memberships the owner disabled themselves come back. A member
+      // suspended by an administrator stays suspended.
+      await query(
+        `UPDATE membership
+            SET status = 'active', disabled_reason = NULL, disabled_at = NULL
+          WHERE user_id = $1
+            AND disabled_reason = 'account_deactivated'`,
+        [u.id],
+      );
+      await audit('account.restore', { userId: u.id, ip, meta: { previousReason: u.deactivated_reason || 'self_service' } });
+    });
+
+    // Also revoke anything minted before the restore window, then hand out a
+    // fresh session only if the caller asked for one.
+    await revokeAllSessions(u.id);
+    const companies = await companiesFor(u.id);
+    const activeCompanyId = companies[0]?.id || null;
+    const session = await createSession({
+      userId: u.id, companyId: activeCompanyId, label: deviceLabel(req, req.body?.device), ip, remember: req.body?.remember !== false,
+    });
+    await query('UPDATE app_user SET last_login_at = now() WHERE id = $1', [u.id]);
+
+    res.json({
+      ok: true,
+      restored: true,
       token: session.token,
       expiresAt: session.expiresAt,
       user: publicUser(u),

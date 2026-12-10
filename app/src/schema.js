@@ -707,7 +707,7 @@ export function entityByPath(path) {
 
 // Every screen the built site answers, one index.html each.
 export function allRoutes() {
-  const routes = ['/', '/login', '/Signup', '/Dashboard', '/settings', '/reports'];
+  const routes = ['/', '/login', '/Signup', '/Dashboard', '/settings', '/reports', '/Admin'];
   for (const e of entities) {
     routes.push(e.path, `${e.path}/new`, `${e.path}/view`, `${e.path}/edit`);
   }

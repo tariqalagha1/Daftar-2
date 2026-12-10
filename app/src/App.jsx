@@ -10,6 +10,7 @@ import FormPage from './pages/FormPage.jsx';
 import ViewPage from './pages/ViewPage.jsx';
 import Settings from './pages/Settings.jsx';
 import Reports from './pages/Reports.jsx';
+import Admin from './pages/Admin.jsx';
 import Signup from './pages/Signup.jsx';
 import Forgot from './pages/Forgot.jsx';
 import { ToastHost } from './ui.jsx';
@@ -42,6 +43,7 @@ function useTitle(path) {
     else if (path === '/Dashboard') name = t('dashboardTitle');
     else if (path === '/settings') name = t('openSettings');
     else if (path === '/reports') name = t('reportsTitle');
+    else if (path === '/Admin' || path === '/admin') name = isAr ? 'الإدارة' : 'Administration';
     else {
       const hit = entities
         .filter((e) => path.startsWith(e.path))
@@ -158,6 +160,7 @@ export default function App() {
   if (path === '/Dashboard') screen = <Dashboard />;
   else if (path === '/settings') screen = <Settings />;
   else if (path === '/reports') screen = <Reports />;
+  else if (path === '/Admin' || path === '/admin') screen = <Admin />;
   else {
     // An entity screen: /path, /path/new, /path/edit?id=, /path/view?id=
     const match = entities

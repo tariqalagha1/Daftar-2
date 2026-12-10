@@ -81,6 +81,9 @@ class Backend {
       APP_URL: this.baseUrl,
       API_URL: this.baseUrl,
       DAFTAR_DB: 'sqlite',
+      // Tells the API it runs inside the desktop shell, so credentials go to the
+      // macOS Keychain instead of a key file next to the database.
+      DAFTAR_DESKTOP: '1',
       DAFTAR_SQLITE_PATH: path.join(this.dataDir, 'daftar2.sqlite'),
       DAFTAR_SQLITE_MODULE: this.sqliteModule,
       OUTBOX_DIR: path.join(this.dataDir, 'mail'),
