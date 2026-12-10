@@ -196,6 +196,10 @@ try {
     .map((s) => invoices.filter((r) => r.status === s).length)
     .sort((a, b) => a - b);
   check('legend lists every status with its count', legendCounts.join(','), dataCounts.join(','));
+  // A record saved without a status must still get a human label, not a bare
+  // " (1)" with an invisible status name.
+  const unlabelled = view.legend.filter((s) => !/[^\s()0-9]+\s*\(\d+\)/.test(String(s)));
+  check('every legend entry carries a status label', unlabelled.join(' | '), '');
   const legendTotal = legendCounts.reduce((a, b) => a + b, 0);
   check('legend counts add up to the donut centre', legendTotal, want.count);
 

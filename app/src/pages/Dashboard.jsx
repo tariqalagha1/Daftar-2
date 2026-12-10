@@ -223,9 +223,9 @@ export default function Dashboard() {
               </svg>
               <div className="legend">
                 {statuses.map(([k, v]) => (
-                  <span key={k}>
+                  <span key={k || 'unset'}>
                     <i style={{ background: palette[k] || '#878a99' }} />
-                    {tr(k)} ({v})
+                    {tr(k) || (isAr ? 'بدون حالة' : 'No status')} ({v})
                   </span>
                 ))}
               </div>

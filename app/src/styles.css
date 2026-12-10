@@ -462,10 +462,10 @@ textarea {
 .sidebar {
   position: fixed;
   inset-block: 0;
-  inset-inline-end: 0;
+  inset-inline-start: 0;
   width: var(--sidebar);
   background: var(--white);
-  border-inline-start: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
   display: flex;
   flex-direction: column;
   z-index: 40;
@@ -534,7 +534,7 @@ textarea {
 }
 
 .main {
-  margin-inline-end: var(--sidebar);
+  margin-inline-start: var(--sidebar);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -1256,17 +1256,24 @@ table.data td.wrap {
   }
 
   .sidebar {
-    transform: translateX(100%);
+    /* Off-canvas drawer: the sidebar is docked to the inline-start edge, so it
+       slides out towards the physical left in both directions. */
+    transform: translateX(-100%);
     box-shadow: var(--shadow);
     width: 280px;
   }
 
-  .sidebar.open {
+  [dir='rtl'] .sidebar {
+    transform: translateX(100%);
+  }
+
+  .sidebar.open,
+  [dir='rtl'] .sidebar.open {
     transform: translateX(0);
   }
 
   .main {
-    margin-inline-end: 0;
+    margin-inline-start: 0;
   }
 
   .topbar .hamburger {
