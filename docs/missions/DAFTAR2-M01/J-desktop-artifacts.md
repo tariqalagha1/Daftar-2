@@ -101,7 +101,23 @@ trial balance (balanced), inventory/receivables/cash/payables balances, balance 
 VAT return, customer statement and a CSV download. Verified twice on the final build
 during this workstream.
 
-## 4. Previous releases preserved
+## 4. Regression sweep behind the artifacts
+
+Full suite run at `0c246ec`, one process at a time, isolated databases per file:
+`e2e 49`, `functional 35`, `inventory 27`, `fields-190 58`, `json-money 29`,
+`concurrency 29`, `backup-restore 28`, `reports-reconcile 50`, `m01_02 76`,
+`m01_03 66`, `migration-from-pre 17` — all exit 0 (464 checks).
+`mcp/cert.mjs` first reported `Connection closed` in that batch because it was pointed at a
+database file that did not exist (the read-only server refuses to start without one). Re-run
+against the seeded `data/mcp-cert.sqlite`, the script's own default in `npm run verify:mcp`:
+**20 passed, 0 failed** — tool surface, tenant isolation, money in integer cents, PII
+redaction, 12/12 guard refusals, read-only enforcement, row cap.
+
+N+1 fix, measured on 1,500 invoices, same machine, before → after:
+`/api/state` p50 450.1 → 91.8 ms, export p50 380.6 → 112.8 ms, soak 4.6 → 8.6 req/s with
+0 errors. No further benchmarking was run after that.
+
+## 5. Previous releases preserved
 
 Moved, not deleted, before the new build started, and left in place until the new ones
 were verified:
@@ -111,14 +127,14 @@ app/release/previous/2026-12-10-prev/Daftar2-1.0.0-macOS-x64.zip    112,136,780 
 app/release/previous/2026-12-10-prev/Daftar2-1.0.0-windows-x64.zip  118,589,629  (2026-12-08)
 ```
 
-## 5. Disk space and cleanup
+## 6. Disk space and cleanup
 
 - Before packaging: `df -h /` → 7.5 GiB free on a 130 GiB volume (60% used).
   `app/release` now holds 1.1 GB total, of which 220 MB is the preserved previous release.
 - Development servers, packaged-backend children, perf harness runs and browser sessions
   started during verification were terminated afterwards (`pkill` sweep + `pgrep` check).
 
-## 6. Pending (recorded, not blocking delivery)
+## 7. Pending (recorded, not blocking delivery)
 
 1. **Windows runtime execution** — cannot be launched on this macOS host (no Windows
    machine, no Wine). Structural and payload checks pass; first launch must be confirmed
@@ -133,7 +149,7 @@ app/release/previous/2026-12-10-prev/Daftar2-1.0.0-windows-x64.zip  118,589,629 
    there rather than being re-measured before shipping.
 4. **Production SMTP and real Windows runtime access** remain external blockers, as before.
 
-## 7. Certification statement
+## 8. Certification statement
 
 At commit `0c246ec`, with Architecture C unchanged and the backend assertion suite,
 frontend scenarios and packaged-build checks green, the three artifacts above are built
