@@ -86,6 +86,11 @@ class Backend {
       DAFTAR_DESKTOP: '1',
       DAFTAR_SQLITE_PATH: path.join(this.dataDir, 'daftar2.sqlite'),
       DAFTAR_SQLITE_MODULE: this.sqliteModule,
+      // Both backup writers default to folders beside the code, which inside a
+      // packaged app is the read-only Contents/Resources tree. Point them at the
+      // person's own data folder so backups survive upgrades and are findable.
+      DAFTAR_DATA_DIR: this.dataDir,
+      DAFTAR_BACKUP_DIR: path.join(this.dataDir, 'backups'),
       OUTBOX_DIR: path.join(this.dataDir, 'mail'),
       NODE_ENV: 'production',
     };
