@@ -18,7 +18,8 @@ export async function findSession(token) {
   if (!token || typeof token !== 'string') return null;
   const { rows } = await query(
     `SELECT s.id, s.user_id, s.company_id, s.expires_at, s.revoked_at, s.label, s.remember,
-            u.full_name, u.email, u.email_verified_at, u.status, u.mobile, u.locale
+            u.full_name, u.email, u.email_verified_at, u.status, u.mobile, u.locale,
+            u.username, u.account_kind
        FROM auth_session s
        JOIN app_user u ON u.id = s.user_id
       WHERE s.token_hash = $1`,
@@ -115,6 +116,7 @@ export function requireAuth({ roles = null } = {}) {
         user: {
           id: session.user_id, fullName: session.full_name, email: session.email,
           emailVerified: Boolean(session.email_verified_at), mobile: session.mobile, locale: session.locale,
+          username: session.username || null, accountKind: session.account_kind || 'email',
         },
         session: { id: session.id, label: session.label, remember: session.remember, expiresAt: session.expires_at },
         companyId,

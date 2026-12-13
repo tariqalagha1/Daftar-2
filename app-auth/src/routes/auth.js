@@ -13,6 +13,7 @@ import {
   setSessionCompany, bearerFrom, findSession, requireAuth,
 } from '../sessions.js';
 import { ROLE_PERMISSIONS, ROLE_LABELS } from '../permissions.js';
+import { validateUsername } from '../local-registration.js';
 
 export const authRouter = express.Router();
 
@@ -29,9 +30,17 @@ function deviceLabel(req, explicit) {
 }
 
 function publicUser(u) {
+  // A local account keeps a sentinel value in the legacy NOT NULL email column
+  // so old queries keep working. It must never reach the client as if it were
+  // the user's address, and a local account is never reported as verified.
+  const isLocal = u.account_kind === 'local';
   return {
-    id: u.id, fullName: u.full_name, email: u.email,
-    emailVerified: Boolean(u.email_verified_at), mobile: u.mobile, locale: u.locale,
+    id: u.id, fullName: u.full_name,
+    email: isLocal ? (u.contact_email || null) : u.email,
+    emailVerified: isLocal ? false : Boolean(u.email_verified_at),
+    mobile: u.mobile, locale: u.locale,
+    username: u.username || null,
+    accountKind: u.account_kind || 'email',
   };
 }
 
@@ -331,37 +340,50 @@ authRouter.post('/resend-verification', async (req, res, next) => {
 authRouter.post('/login', async (req, res, next) => {
   try {
     const ip = clientIp(req);
-    const email = validateEmail(req.body?.email);
+    // Sign-in accepts an email address or a local username. Whether the value
+    // contains '@' decides which column is used, so no username can ever shadow
+    // an email address (usernames cannot contain '@' by construction).
+    const identifier = String(req.body?.identifier ?? req.body?.email ?? req.body?.username ?? '').trim();
+    const emailForm = identifier.includes('@');
+    const email = emailForm ? validateEmail(identifier) : { ok: false };
+    const usernameForm = emailForm ? { ok: false } : validateUsername(identifier);
+    const identity = email.ok
+      ? { kind: 'email', value: email.email, label: email.email }
+      : (usernameForm.ok ? { kind: 'username', value: usernameForm.normalized, label: usernameForm.username } : null);
+    const byUsername = identity?.kind === 'username';
+    const badCredentials = () => unauthorized('invalid_credentials',
+      byUsername ? 'Username or password is incorrect.' : 'Email or password is incorrect.',
+      byUsername ? 'اسم المستخدم أو كلمة المرور غير صحيحة.' : 'البريد الإلكتروني أو كلمة المرور غير صحيحة.');
     const password = String(req.body?.password ?? '');
     const remember = req.body?.remember !== false;
 
     await enforceRateLimit(`login:ip:${ip}`, 30, 900);
-    if (email.ok) {
-      await enforceRateLimit(`login:account:${email.email}`, 10, 900,
+    if (identity) {
+      await enforceRateLimit(`login:account:${identity.label}`, 10, 900,
         'Too many failed attempts for this account. Try again in 15 minutes, or reset your password.',
         'محاولات دخول كثيرة لهذا الحساب. حاول بعد 15 دقيقة أو أعد تعيين كلمة المرور.');
     }
 
-    if (!email.ok || !password) throw unauthorized('invalid_credentials', 'Email or password is incorrect.', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.');
+    if (!identity || !password) throw badCredentials();
 
     const { rows } = await query(
       `SELECT id, full_name, email, email_verified_at, password_hash, status, mobile, locale,
-              deactivated_at, deactivated_reason
-         FROM app_user WHERE email_normalized = $1`,
-      [email.email],
+              deactivated_at, deactivated_reason, account_kind, username, contact_email
+         FROM app_user WHERE ${identity.kind === 'email' ? 'email_normalized' : 'username_normalized'} = $1`,
+      [identity.value],
     );
     if (!rows.length) {
       const { dummyVerify } = await import('../util.js');
       await dummyVerify();
-      await audit('auth.login_failed', { meta: { email: email.email, reason: 'no_user' }, ip });
-      throw unauthorized('invalid_credentials', 'Email or password is incorrect.', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.');
+      await audit('auth.login_failed', { meta: { email: identity.label, reason: 'no_user' }, ip });
+      throw badCredentials();
     }
 
     const u = rows[0];
     const okPw = await verifyPassword(password, u.password_hash);
     if (!okPw) {
       await audit('auth.login_failed', { userId: u.id, meta: { reason: 'bad_password' }, ip });
-      throw unauthorized('invalid_credentials', 'Email or password is incorrect.', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.');
+      throw badCredentials();
     }
     if (u.status === 'suspended') {
       // A self-service deactivation is reversible by its owner; an
@@ -375,7 +397,7 @@ authRouter.post('/login', async (req, res, next) => {
       }
       throw new ApiError(403, 'account_suspended', 'This account is suspended. Contact support.', 'تم إيقاف هذا الحساب. تواصل مع الدعم.', { restorable: false });
     }
-    if (!u.email_verified_at) {
+    if (!u.email_verified_at && u.account_kind !== 'local') {
       // Only mint a fresh link when the previous one has expired or been used.
       // Re-issuing on every sign-in attempt would silently invalidate the mail
       // already sitting in the user's inbox (and read as "link already used").

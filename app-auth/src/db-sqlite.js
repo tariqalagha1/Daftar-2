@@ -307,7 +307,15 @@ export async function migrate() {
     if (fs.existsSync(functionalPath)) db.exec(fs.readFileSync(functionalPath, 'utf8'));
     db.pragma('wal_checkpoint(TRUNCATE)');
     const row = db.prepare("SELECT value FROM schema_meta WHERE key='schema_version'").get();
-    return { ok: true, engine: 'sqlite', schemaVersion: row?.value || null, file: pool.file };
+    const level = db.prepare("SELECT value FROM schema_meta WHERE key='migration_level'").get();
+    return {
+      ok: true,
+      engine: 'sqlite',
+      schemaVersion: row?.value || null,
+      migrationLevel: level?.value ? Number(level.value) : 1,
+      file: pool.file,
+    };
+
   } finally {
     release(db);
   }

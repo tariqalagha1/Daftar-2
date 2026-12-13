@@ -4,7 +4,10 @@ import Icon from '../icons.jsx';
 import { api, saveSession } from '../api.js';
 import { setCompany, refresh, toast } from '../store.js';
 
-/* Sign-in page — email and password only.
+/* Sign-in page — one field for the username or the email address.
+   Accounts created by the AUTH-002 Smart Registration Assistant are identified
+   by a username and never require a confirmed email; older accounts still sign
+   in with their address. The server decides which one it was given.
    Every submit is a real request to the Daftar auth server: there is no
    fallback account, no demo password and no local bypass. */
 
@@ -14,8 +17,8 @@ const COPY = {
     title: 'تسجيل الدخول',
     sub: 'مرحبا بك في دفتر',
     desc: 'نظام يسمح بتبادل الفواتير والإشعارات المدينة والدائنة ومعالجتها بصيغة إلكترونية منظمة بين البائع والمشتري بتنسيق إلكتروني متكامل .',
-    email: 'البريد الإلكتروني',
-    emailPh: 'أدخل بريدك الإلكتروني...',
+    email: 'اسم المستخدم أو البريد الإلكتروني',
+    emailPh: 'مثال: nour أو name@company.com',
     pass: 'كلمة المرور',
     passPh: 'أدخل كلمة المرور ...',
     remember: 'تذكرني',
@@ -24,12 +27,12 @@ const COPY = {
     working: 'جارٍ الدخول…',
     noAccount: 'ليس لديك حساب ؟',
     signup: 'إنشاء حساب جديد',
-    errEmail: 'اكتب بريداً إلكترونياً صحيحاً.',
+    errEmail: 'اكتب اسم مستخدم صحيحاً أو بريداً إلكترونياً.',
     errPass: 'كلمة المرور مطلوبة.',
     unverified: 'بريدك لم يُؤكد بعد. أرسلنا رابطاً جديداً — تحقق من صندوق الوارد.',
     resend: 'إعادة إرسال رابط التفعيل',
     resent: 'أُرسل الرابط. تحقق من بريدك.',
-    bad: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+    bad: 'اسم المستخدم أو كلمة المرور غير صحيحة.',
     offline: 'تعذّر الوصول إلى الخادم. تحقق من اتصالك ثم حاول مرة أخرى.',
   },
   en: {
@@ -37,8 +40,8 @@ const COPY = {
     title: 'Sign in',
     sub: 'Welcome to Daftar',
     desc: 'A system for exchanging invoices and debit and credit notes between seller and buyer in one organised electronic format.',
-    email: 'Email address',
-    emailPh: 'Enter your email address...',
+    email: 'Username or email address',
+    emailPh: 'e.g. nour or name@company.com',
     pass: 'Password',
     passPh: 'Enter the password...',
     remember: 'Remember me',
@@ -47,17 +50,20 @@ const COPY = {
     working: 'Signing in…',
     noAccount: 'No account?',
     signup: 'Create a new account',
-    errEmail: 'Enter a valid email address.',
+    errEmail: 'Enter a valid username or email address.',
     errPass: 'The password is required.',
     unverified: 'Your email is not confirmed yet. We sent a new link — check your inbox.',
     resend: 'Resend the activation link',
     resent: 'Link sent. Check your inbox.',
-    bad: 'That email or password is not correct.',
+    bad: 'That username or password is not correct.',
     offline: 'Cannot reach the server. Check your connection and try again.',
   },
 };
 
 const isEmail = (v) => /^\S+@\S+\.\S+$/.test(v || '');
+// AUTH-002 usernames, or the email addresses of accounts created before it.
+const isUsername = (v) => /^[a-z][a-z0-9._-]{2,31}$/.test(String(v || '').trim().toLowerCase());
+const isIdentifier = (v) => isEmail(String(v || '').trim()) || isUsername(v);
 
 export default function Login() {
   const [lang, setLang] = useState(() => {
@@ -86,7 +92,7 @@ export default function Login() {
   const [deactivated, setDeactivated] = useState(false);
   const [notice, setNotice] = useState('');
 
-  const valid = isEmail(email) && password.length > 0;
+  const valid = isIdentifier(email) && password.length > 0;
 
   async function restore() {
     setBusy(true);
@@ -105,7 +111,7 @@ export default function Login() {
   async function submit(e) {
     e.preventDefault();
     if (!valid) {
-      setError(isEmail(email) ? c.errPass : c.errEmail);
+      setError(password.length > 0 ? c.errEmail : c.errPass);
       return;
     }
     setBusy(true);
@@ -114,7 +120,8 @@ export default function Login() {
     setNotice('');
     setDeactivated(false);
     try {
-      const res = await api.login({ email: email.trim(), password, remember });
+      // The same field carries a username or an email; the server tells them apart.
+      const res = await api.login({ identifier: email.trim(), password, remember });
       saveSession(res.token, res.user);
       try {
         localStorage.setItem('daftar:lastEmail', email.trim());
@@ -198,9 +205,10 @@ export default function Login() {
                     <input
                       id="signin-email"
                       className="signin-input"
-                      type="email"
-                      autoComplete="email"
-                      inputMode="email"
+                      type="text"
+                      autoComplete="username"
+                      dir="ltr"
+                      spellCheck="false"
                       placeholder={c.emailPh}
                       value={email}
                       onChange={(e) => { setEmail(e.target.value); setError(''); }}

@@ -84,17 +84,30 @@ export function runMigrations(db, { file, root, dataDir, log = console.log }) {
 
   for (const m of todo) {
     const sql = fs.readFileSync(path.join(root, 'db', 'migrations', m.file), 'utf8');
+    // A migration may rebuild a table (SQLite cannot drop NOT NULL in place).
+    // Foreign keys must be off while the table is dropped and renamed, or the
+    // DROP would cascade into child rows. The pragma is a no-op inside a
+    // transaction, so it is toggled here, and `foreign_key_check` below is what
+    // proves the rebuild left no orphans before anything is committed.
+    const fkWasOn = db.pragma('foreign_keys', { simple: true }) === 1;
+    if (fkWasOn) db.pragma('foreign_keys = OFF');
     try {
       db.exec('BEGIN IMMEDIATE');
       db.exec(sql);
+      const orphans = db.pragma('foreign_key_check');
+      if (orphans.length) {
+        throw new Error(`foreign_key_check found ${orphans.length} orphan row(s) after ${m.file}`);
+      }
       db.prepare(
         "INSERT INTO schema_meta (key, value) VALUES ('migration_level', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value",
       ).run(String(m.level));
       db.exec('COMMIT');
+      if (fkWasOn) db.pragma('foreign_keys = ON');
       applied.push(m.file);
       log?.(`[migrate] applied ${m.file} (level ${m.level})`);
     } catch (err) {
       try { db.exec('ROLLBACK'); } catch { /* already rolled back */ }
+      if (fkWasOn) { try { db.pragma('foreign_keys = ON'); } catch { /* closing anyway */ } }
       // Restore the pre-upgrade file so the next start sees a consistent level.
       try {
         db.close();

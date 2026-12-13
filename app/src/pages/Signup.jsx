@@ -1,98 +1,168 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { navigate } from '../router.jsx';
-import { api } from '../api.js';
+import { api, saveSession } from '../api.js';
+import { setCompany, refresh } from '../store.js';
 
-/* Registration — full name, email, password. Mobile is optional and lives on
-   the profile afterwards. The account exists for real only after the owner
-   opens the link we email them; nothing is written to this browser. */
+/* Smart Registration Assistant — DAFTAR2-AUTH-002.
+
+   A guided, fully offline onboarding that ends with the account and its first
+   company created atomically and already active: no SMTP server, no
+   verification email, no network beyond this machine's own Daftar server.
+
+   The assistant is real, not decorative: the username availability check, the
+   activity / region pickers and the settings plan all come from the server
+   rules endpoint, and the plan shown on step 3 is exactly the plan the server
+   will persist on submit. */
 
 const COPY = {
   ar: {
     back: 'العودة',
-    title: 'إنشاء حساب جديد',
-    sub: 'مرحبا بك في دفتر',
-    desc: 'أنشئ حسابك بالبريد الإلكتروني، وسنرسل رابط التفعيل إلى صندوق الوارد.',
-    name: 'الاسم الكامل',
-    namePh: 'أدخل اسمك الكامل...',
-    email: 'البريد الإلكتروني',
-    emailPh: 'name@company.com',
-    mobile: 'رقم الجوال (اختياري)',
-    mobilePh: '05xxxxxxxx',
-    pass: 'كلمة المرور',
-    passPh: '8 أحرف على الأقل، مع حرف ورقم...',
-    pass2: 'تأكيد كلمة المرور',
-    pass2Ph: 'أعد كتابة كلمة المرور...',
-    strength: ['ضعيفة', 'مقبولة', 'جيدة', 'قوية'],
-    terms: 'أوافق على الشروط وسياسة الخصوصية',
-    submit: 'إنشاء الحساب',
+    title: 'مساعد التسجيل الذكي',
+    sub: 'حسابك وشركتك جاهزان في أربع خطوات',
+    desc: 'يعمل بالكامل على هذا الجهاز: لا يحتاج بريداً ولا اتصالاً بالإنترنت.',
+    steps: ['الهوية', 'الشركة', 'الإعدادات المقترحة', 'كلمة المرور'],
+    next: 'التالي',
+    prev: 'السابق',
+    submit: 'إنشاء الحساب وتفعيله',
     working: 'جارٍ الإنشاء…',
-    have: 'لديك حساب بالفعل ؟',
+    have: 'لديك حساب بالفعل؟',
     signin: 'تسجيل الدخول',
+    // step 1
+    s1title: 'من أنت؟',
+    s1hint: 'هذه بيانات صاحب الشركة الأولى.',
+    name: 'الاسم الكامل',
+    namePh: 'مثال: نور بن سعيد',
+    username: 'اسم المستخدم',
+    usernamePh: 'مثال: nour',
+    usernameHint: 'من 3 إلى 32 حرفاً: يبدأ بحرف، ثم حروف أو أرقام أو . - _',
+    checking: 'جارٍ التحقق…',
+    available: 'اسم المستخدم متاح',
+    // step 2
+    s2title: 'ما اسم شركتك؟',
+    s2hint: 'يمكنك إنشاء شركات أخرى لاحقاً من الإعدادات.',
+    company: 'اسم الشركة',
+    companyPh: 'مثال: مؤسسة النور للتجارة',
+    activity: 'النشاط',
+    activityPh: 'اختر النشاط الأقرب',
+    region: 'الدولة / المنطقة',
+    // step 3
+    s3title: 'الإعدادات المقترحة',
+    s3hint: 'اقترحها المساعد من نشاطك وبلدك، والخطة نفسها ستُحفظ مع الشركة.',
+    currency: 'العملة',
+    timeZone: 'المنطقة الزمنية',
+    vat: 'ضريبة القيمة المضافة',
+    invoice: 'ترقيم الفواتير',
+    chart: 'دليل الحسابات',
+    locale: 'لغة الشركة',
+    recompute: 'إعادة الاقتراح',
+    // step 4
+    s4title: 'كلمة المرور',
+    s4hint: 'تُحفظ بصيغة scrypt على هذا الجهاز فقط.',
+    pass: 'كلمة المرور',
+    passPh: '8 أحرف على الأقل، مع حرف ورقم',
+    pass2: 'تأكيد كلمة المرور',
+    pass2Ph: 'أعد كتابة كلمة المرور',
+    emailOpt: 'البريد الإلكتروني (اختياري)',
+    emailPh: 'name@company.com',
+    emailHint: 'اختياري تماماً — يُستخدم للتواصل فقط ولا يلزم للتفعيل.',
+    terms: 'أوافق على الشروط وسياسة الخصوصية',
+    // done
+    doneTitle: 'حسابك جاهز',
+    doneBody: 'أنشأنا حسابك وشركتك وفعّلناهما فوراً، وسجّلنا دخولك.',
+    codesTitle: 'رموز الاستعادة — تُعرض مرة واحدة',
+    codesHint: 'احفظها الآن في مكان آمن. كل رمز يُستخدم مرة واحدة لاستعادة كلمة المرور دون بريد أو إنترنت.',
+    copy: 'نسخ الرموز',
+    copied: 'تم النسخ',
+    download: 'تنزيل ملف',
+    enter: 'الدخول إلى لوحة التحكم',
+    codesAck: 'حفظت الرموز في مكان آمن',
+    company: 'الشركة',
+    owner: 'الدور: مالك',
+    // errors
     errName: 'اكتب اسمك (حرفان على الأقل).',
-    errEmail: 'اكتب بريداً إلكترونياً صحيحاً.',
-    errMobile: 'رقم الجوال غير صحيح.',
+    errUsername: 'اسم المستخدم غير صالح: ابدأ بحرف، 3–32 حرفاً.',
+    errCompany: 'اكتب اسم الشركة (حرفان على الأقل).',
     errPass: 'كلمة المرور تحتاج 8 أحرف على الأقل، مع حرف ورقم.',
     errPass2: 'كلمتا المرور غير متطابقتين.',
     errTerms: 'وافق على الشروط للمتابعة.',
-    taken: 'هذا البريد مسجّل مسبقاً. جرّب تسجيل الدخول أو استعادة كلمة المرور.',
-    rate: 'محاولات كثيرة. انتظر دقيقة ثم حاول مرة أخرى.',
-    offline: 'تعذّر الوصول إلى الخادم. تحقق من اتصالك.',
-    sentTitle: 'تحقق من بريدك',
-    sentBody: 'أرسلنا رابط تفعيل إلى',
-    sentHint: 'اضغط الرابط لتنشيط حسابك، ثم عد وسجّل الدخول. الرابط صالح لمدة 24 ساعة.',
-    resend: 'لم يصلك؟ أعد الإرسال',
-    resent: 'أعدنا الإرسال. تحقق من صندوق الوارد والمهملات.',
-    changeEmail: 'تغيير البريد',
+    errEmail: 'البريد الإلكتروني غير صحيح.',
+    taken: 'اسم المستخدم مستخدم بالفعل. اختر اسماً آخر.',
+    rate: 'محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.',
+    offline: 'تعذّر الوصول إلى خادم دفتر المحلي.',
   },
   en: {
     back: 'Back',
-    title: 'Create a new account',
-    sub: 'Welcome to Daftar',
-    desc: 'Sign up with your email and we will send you an activation link.',
-    name: 'Full name',
-    namePh: 'Enter your full name...',
-    email: 'Email address',
-    emailPh: 'name@company.com',
-    mobile: 'Mobile number (optional)',
-    mobilePh: '05xxxxxxxx',
-    pass: 'Password',
-    passPh: 'At least 8 characters, with a letter and a number...',
-    pass2: 'Confirm the password',
-    pass2Ph: 'Type the password again...',
-    strength: ['Weak', 'Fair', 'Good', 'Strong'],
-    terms: 'I agree to the terms and the privacy policy',
-    submit: 'Create the account',
+    title: 'Smart Registration Assistant',
+    sub: 'Your account and company, ready in four steps',
+    desc: 'Runs entirely on this machine: no email, no internet connection.',
+    steps: ['Identity', 'Company', 'Suggested setup', 'Password'],
+    next: 'Next',
+    prev: 'Back',
+    submit: 'Create and activate the account',
     working: 'Creating…',
     have: 'Already have an account?',
     signin: 'Sign in',
+    s1title: 'Who are you?',
+    s1hint: 'These details belong to the first owner of the company.',
+    name: 'Full name',
+    namePh: 'e.g. Nour bin Saeed',
+    username: 'Username',
+    usernamePh: 'e.g. nour',
+    usernameHint: '3–32 characters: start with a letter, then letters, digits, . - _',
+    checking: 'Checking…',
+    available: 'That username is available',
+    s2title: 'What is the company called?',
+    s2hint: 'You can add more companies later in Settings.',
+    company: 'Company name',
+    companyPh: 'e.g. Al Noor Trading Est.',
+    activity: 'Business activity',
+    activityPh: 'Pick the closest activity',
+    region: 'Country / region',
+    s3title: 'Suggested setup',
+    s3hint: 'The assistant derived these from your activity and country; the same plan is saved with the company.',
+    currency: 'Currency',
+    timeZone: 'Time zone',
+    vat: 'VAT',
+    invoice: 'Invoice numbering',
+    chart: 'Chart of accounts',
+    locale: 'Company language',
+    recompute: 'Suggest again',
+    s4title: 'Password',
+    s4hint: 'Hashed with scrypt on this machine only.',
+    pass: 'Password',
+    passPh: 'At least 8 characters, with a letter and a number',
+    pass2: 'Confirm the password',
+    pass2Ph: 'Type the password again',
+    emailOpt: 'Email address (optional)',
+    emailPh: 'name@company.com',
+    emailHint: 'Entirely optional — used for contact only, never for activation.',
+    terms: 'I agree to the terms and the privacy policy',
+    doneTitle: 'Your account is ready',
+    doneBody: 'The account and its company were created and activated immediately, and you are signed in.',
+    codesTitle: 'Recovery codes — shown once',
+    codesHint: 'Save them somewhere safe now. Each code resets the password once, with no email and no internet.',
+    copy: 'Copy the codes',
+    copied: 'Copied',
+    download: 'Download a file',
+    enter: 'Enter the dashboard',
+    codesAck: 'I saved the codes somewhere safe',
+    company: 'Company',
+    owner: 'Role: owner',
     errName: 'Type your name (2 characters or more).',
-    errEmail: 'Enter a valid email address.',
-    errMobile: 'That mobile number is not valid.',
+    errUsername: 'Invalid username: start with a letter, 3–32 characters.',
+    errCompany: 'Type the company name (2 characters or more).',
     errPass: 'The password needs 8 characters or more, with a letter and a number.',
     errPass2: 'The two passwords do not match.',
     errTerms: 'Accept the terms to continue.',
-    taken: 'That email is already registered. Try signing in or recovering the password.',
-    rate: 'Too many attempts. Wait a minute and try again.',
-    offline: 'Cannot reach the server. Check your connection.',
-    sentTitle: 'Check your inbox',
-    sentBody: 'We sent an activation link to',
-    sentHint: 'Open the link to activate the account, then come back and sign in. The link lasts 24 hours.',
-    resend: "Didn't arrive? Send it again",
-    resent: 'Sent again. Check your inbox and spam folder.',
-    changeEmail: 'Change the email',
+    errEmail: 'That email address is not valid.',
+    taken: 'That username is already taken. Choose another.',
+    rate: 'Too many attempts. Wait a moment and try again.',
+    offline: 'Cannot reach the local Daftar server.',
   },
 };
 
-const isEmail = (v) => /^\S+@\S+\.\S+$/.test(v || '');
-const digits = (v) => String(v || '').replace(/\D+/g, '');
-
-function score(pass) {
-  let n = 0;
-  if (pass.length >= 8) n += 1;
-  if (/[A-Za-z\u0600-\u06FF]/.test(pass) && /\d/.test(pass)) n += 1;
-  if (pass.length >= 12 || (/[^A-Za-z0-9\u0600-\u06FF]/.test(pass) && pass.length >= 10)) n += 1;
-  return Math.min(3, n);
-}
+const USERNAME_RE = /^[a-z][a-z0-9._-]{2,31}$/;
+const strongEnough = (v) => (v || '').length >= 8 && /[A-Za-z\u0600-\u06FF]/.test(v) && /[0-9]/.test(v);
 
 export default function Signup() {
   const [lang, setLang] = useState(() => {
@@ -105,83 +175,205 @@ export default function Signup() {
   const c = COPY[lang];
   const rtl = lang === 'ar';
 
+  const [step, setStep] = useState(0);
   const [fullName, setFullName] = useState('');
+  const [username, setUsername] = useState('');
+  const [companyName, setCompanyName] = useState('');
+  const [activity, setActivity] = useState('');
+  const [region, setRegion] = useState('');
+  const [currency, setCurrency] = useState('');
   const [email, setEmail] = useState('');
-  const [mobile, setMobile] = useState('');
   const [password, setPassword] = useState('');
-  const [password2, setPassword2] = useState('');
+  const [passwordConfirm, setPasswordConfirm] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [terms, setTerms] = useState(false);
+  const [options, setOptions] = useState({ activities: [], regions: [] });
+  const [plan, setPlan] = useState(null);
+  const [planBusy, setPlanBusy] = useState(false);
+  const [uname, setUname] = useState({ state: 'idle', message: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [sent, setSent] = useState(false);
-  const [notice, setNotice] = useState('');
+  const [result, setResult] = useState(null);
+  const [codesSaved, setCodesSaved] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  const filled = fullName.trim().length >= 2 && isEmail(email) && password.length >= 8 && terms;
-  const strength = score(password);
+  const unameSeq = useRef(0);
+
+  // Pickers come from the server so the assistant can never offer an activity
+  // the rules engine does not know about.
+  useEffect(() => {
+    let alive = true;
+    api.localOptions(lang)
+      .then((res) => {
+        if (!alive) return;
+        const list = res.activities || [];
+        setOptions({ activities: list, regions: res.regions || [] });
+        setActivity((cur) => cur || (list[0] ? (list[0].key ?? list[0].id ?? '') : ''));
+      })
+      .catch(() => { /* the wizard still works: the server defaults apply */ });
+    return () => { alive = false; };
+  }, [lang]);
+
+  // Live availability, debounced, and guarded against out-of-order answers.
+  useEffect(() => {
+    const raw = String(username || '').trim().toLowerCase();
+    if (!raw) { setUname({ state: 'idle', message: '' }); return undefined; }
+    if (!USERNAME_RE.test(raw)) { setUname({ state: 'bad', message: c.errUsername }); return undefined; }
+    setUname({ state: 'checking', message: c.checking });
+    const seq = ++unameSeq.current;
+    const timer = setTimeout(() => {
+      api.usernameAvailable(raw)
+        .then((res) => {
+          if (seq !== unameSeq.current) return;
+          if (res.available) setUname({ state: 'ok', message: c.available });
+          else setUname({ state: 'bad', message: res.reason === 'username_taken' ? c.taken : c.errUsername });
+        })
+        .catch(() => {
+          if (seq === unameSeq.current) setUname({ state: 'idle', message: '' });
+        });
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [username, c.errUsername, c.taken, c.checking, c.available]);
+
+  const loadPlan = useCallback(async (payload) => {
+    setPlanBusy(true);
+    try {
+      const res = await api.localPlan(payload);
+      setPlan(res.plan || null);
+    } catch (e) {
+      setPlan(null);
+    } finally {
+      setPlanBusy(false);
+    }
+  }, []);
+
+  // The plan follows the language, the activity and the region the user picked.
+  useEffect(() => {
+    if (step < 1) return undefined;
+    if (String(companyName || '').trim().length < 2) return undefined;
+    const timer = setTimeout(() => {
+      loadPlan({ companyName, activity, region, currency, lang });
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [step, companyName, activity, region, currency, lang, loadPlan]);
+
+  function goStep(next) {
+    setError('');
+    setStep(Math.max(0, Math.min(4, next)));
+  }
+
+  function nextFromIdentity() {
+    if (String(fullName || '').trim().length < 2) { setError(c.errName); return; }
+    if (!USERNAME_RE.test(String(username || '').trim().toLowerCase())) { setError(c.errUsername); return; }
+    if (uname.state === 'bad') { setError(uname.message || c.errUsername); return; }
+    goStep(1);
+  }
+
+  function nextFromCompany() {
+    if (String(companyName || '').trim().length < 2) { setError(c.errCompany); return; }
+    goStep(2);
+  }
 
   async function submit(e) {
     e.preventDefault();
-    if (fullName.trim().length < 2) return setError(c.errName);
-    if (!isEmail(email)) return setError(c.errEmail);
-    if (mobile && digits(mobile).length < 9) return setError(c.errMobile);
-    if (password.length < 8 || !/[A-Za-z\u0600-\u06FF]/.test(password) || !/\d/.test(password)) return setError(c.errPass);
-    if (password !== password2) return setError(c.errPass2);
-    if (!terms) return setError(c.errTerms);
+    if (!strongEnough(password)) { setError(c.errPass); return; }
+    if (password !== passwordConfirm) { setError(c.errPass2); return; }
+    if (String(email || '').trim() && !/^\S+@\S+\.\S+$/.test(String(email).trim())) { setError(c.errEmail); return; }
+    if (!terms) { setError(c.errTerms); return; }
 
     setBusy(true);
     setError('');
     try {
-      await api.register({
-        fullName: fullName.trim(),
-        email: email.trim(),
+      const res = await api.localRegister({
+        fullName: String(fullName).trim(),
+        username: String(username).trim().toLowerCase(),
+        companyName: String(companyName).trim(),
+        activity,
+        region: region || undefined,
+        currency: currency || undefined,
+        email: String(email || '').trim() || undefined,
         password,
-        mobile: digits(mobile) || null,
-        locale: lang,
-        acceptedTerms: true,
+        passwordConfirm,
+        lang,
       });
-      setSent(true);
+      saveSession(res.token, res.user);
+      try {
+        localStorage.setItem('daftar:lastEmail', res.user?.username || '');
+        localStorage.setItem('fatoorah-rebuild:lang', lang);
+      } catch (err) { /* storage may be blocked */ }
+      setResult(res);
+      setStep(4);
     } catch (err) {
-      if (err.code === 'email_taken') setError(c.taken);
-      else if (err.status === 429) setError(c.rate);
+      if (err.code === 'username_taken') setError(c.taken);
+      else if (err.code === 'rate_limited' || err.status === 429) setError(c.rate);
       else if (err.code === 'offline' || err.code === 'timeout') setError(c.offline);
-      else setError(err.text ? err.text(lang) : String(err.message || err));
+      else setError(err.text ? err.text(lang) : (err.message || c.offline));
     } finally {
       setBusy(false);
     }
   }
 
-  async function resend() {
+  async function enterDashboard() {
+    setCompany(result?.activeCompanyId || null);
     try {
-      await api.resendVerification(email.trim());
-      setNotice(c.resent);
-    } catch (err) {
-      if (err.status === 429) setNotice(c.rate);
-      else setNotice(err.text ? err.text(lang) : String(err.message || err));
+      await refresh();
+    } catch (e) {
+      /* the dashboard paints from cache and shows the sync state */
     }
+    navigate('/Dashboard');
+  }
+
+  async function copyCodes() {
+    const text = (result?.recoveryCodes || []).join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (e) {
+      setError(lang === 'ar' ? 'تعذّر النسخ — انسخها يدوياً.' : 'Could not copy — select the codes manually.');
+    }
+  }
+
+  function downloadCodes() {
+    try {
+      const body = [
+        'Daftar — recovery codes',
+        `username: ${result?.user?.username || ''}`,
+        `company: ${result?.company?.name || ''}`,
+        '',
+        ...(result?.recoveryCodes || []),
+        '',
+        'Each code resets the password once. Keep this file offline.',
+      ].join('\n');
+      const url = URL.createObjectURL(new Blob([body], { type: 'text/plain;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `daftar-recovery-${result?.user?.username || 'codes'}.txt`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) { /* the copy button remains */ }
   }
 
   function switchLang(next) {
     setLang(next);
-    try {
-      localStorage.setItem('fatoorah-rebuild:lang', next);
-    } catch (e) { /* ignore */ }
+    try { localStorage.setItem('fatoorah-rebuild:lang', next); } catch (e) { /* ignore */ }
     document.documentElement.lang = next;
     document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
   }
 
+  const activityLabel = (key) => {
+    const found = (options.activities || []).find((a) => (a.key ?? a.id) === key);
+    return found ? (found.label?.[lang] || found[lang] || found.label || key) : (key || '—');
+  };
+
   return (
     <div className="auth-page" dir={rtl ? 'rtl' : 'ltr'} lang={lang}>
-      <main className="auth-main" role="main" aria-label={c && (c.title || c.okTitle) ? (c.title || c.okTitle) : 'Sign in'}>
+      <main className="auth-main" role="main" aria-label={c.title}>
         <div className="auth-container">
           <div className="auth-row">
             <div className="auth-col">
               <div className="auth-card">
-                <a
-                  className="auth-back"
-                  href="/Signup"
-                  onClick={(e) => { e.preventDefault(); navigate(sent ? '/login' : '/login'); }}
-                >
+                <a className="auth-back" href="/login" onClick={(e) => { e.preventDefault(); navigate('/login'); }}>
                   <p>{c.back}</p>
                 </a>
 
@@ -189,156 +381,204 @@ export default function Signup() {
                   <img className="img-login" src="/img/logo.png" width="160" height="56" alt="" />
                 </div>
 
-                {sent ? (
-                  <div className="auth-head" style={{ textAlign: 'center', paddingBottom: 20 }}>
-                    <h1 className="auth-title">{c.sentTitle}</h1>
-                    <p className="auth-desc" style={{ marginTop: 14 }}>
-                      {c.sentBody} <strong dir="ltr">{email}</strong>
-                    </p>
-                    <p className="auth-desc" style={{ marginTop: 8 }}>{c.sentHint}</p>
+                <div className="auth-head">
+                  <h1 className="auth-title">{c.title}</h1>
+                  <p className="auth-sub">{c.sub}</p>
+                  <p className="auth-desc">{c.desc}</p>
+                </div>
 
-                    {notice && <p className="mut" style={{ marginTop: 10, fontSize: 13 }}>{notice}</p>}
+                <div className="reg-lang" role="group" aria-label="language">
+                  <button type="button" className={`reg-lang-btn${lang === 'ar' ? ' is-on' : ''}`} onClick={() => switchLang('ar')}>العربية</button>
+                  <button type="button" className={`reg-lang-btn${lang === 'en' ? ' is-on' : ''}`} onClick={() => switchLang('en')}>English</button>
+                </div>
 
-                    <button type="button" className="signin-submit" style={{ marginTop: 20 }} onClick={resend}>
-                      {c.resend}
-                    </button>
-                    <p className="auth-signup" style={{ marginTop: 16 }}>
-                      <span className="signup-link" role="link" tabIndex={0} onClick={() => setSent(false)}>
-                        {c.changeEmail}
-                      </span>
-                    </p>
-                  </div>
-                ) : (
-                  <>
-                    <div className="auth-head">
-                      <h1 className="auth-title">{c.title}</h1>
-                      <p className="auth-sub">{c.sub}</p>
-                      <p className="auth-desc">{c.desc}</p>
-                    </div>
-
-                    <form className="signin-form" onSubmit={submit} noValidate>
-                      <div className="signin-field">
-                        <label htmlFor="su-name">{c.name}<span className="req">*</span></label>
-                        <input
-                          id="su-name"
-                          className="signin-input"
-                          autoComplete="name"
-                          placeholder={c.namePh}
-                          value={fullName}
-                          onChange={(e) => { setFullName(e.target.value); setError(''); }}
-                          autoFocus
-                        />
-                      </div>
-
-                      <div className="signin-field">
-                        <label htmlFor="su-email">{c.email}<span className="req">*</span></label>
-                        <input
-                          id="su-email"
-                          className="signin-input"
-                          type="email"
-                          dir="ltr"
-                          autoComplete="email"
-                          inputMode="email"
-                          placeholder={c.emailPh}
-                          value={email}
-                          onChange={(e) => { setEmail(e.target.value); setError(''); }}
-                        />
-                      </div>
-
-                      <div className="signin-field">
-                        <label htmlFor="su-mobile">{c.mobile}</label>
-                        <input
-                          id="su-mobile"
-                          className="signin-input"
-                          type="tel"
-                          dir="ltr"
-                          autoComplete="tel"
-                          inputMode="tel"
-                          placeholder={c.mobilePh}
-                          value={mobile}
-                          onChange={(e) => { setMobile(e.target.value); setError(''); }}
-                        />
-                      </div>
-
-                      <div className="signin-field">
-                        <label htmlFor="su-pass">{c.pass}<span className="req">*</span></label>
-                        <div className="signin-pass">
-                          <input
-                            id="su-pass"
-                            className="signin-input"
-                            type={showPass ? 'text' : 'password'}
-                            autoComplete="new-password"
-                            placeholder={c.passPh}
-                            value={password}
-                            onChange={(e) => { setPassword(e.target.value); setError(''); }}
-                          />
-                          <button
-                            type="button"
-                            className="eye-btn"
-                            aria-label={showPass ? 'hide password' : 'show password'}
-                            onClick={() => setShowPass((v) => !v)}
-                          >
-                            <span className={showPass ? 'eye-ico eye-ico--off' : 'eye-ico'} aria-hidden="true" />
-                          </button>
-                        </div>
-                        {password ? (
-                          <div className={`pw-meter s${strength}`} aria-hidden="true">
-                            <i /><i /><i />
-                            <span>{c.strength[strength]}</span>
-                          </div>
-                        ) : null}
-                      </div>
-
-                      <div className="signin-field signin-field--last">
-                        <label htmlFor="su-pass2">{c.pass2}<span className="req">*</span></label>
-                        <input
-                          id="su-pass2"
-                          className="signin-input"
-                          type={showPass ? 'text' : 'password'}
-                          autoComplete="new-password"
-                          placeholder={c.pass2Ph}
-                          value={password2}
-                          onChange={(e) => { setPassword2(e.target.value); setError(''); }}
-                        />
-                      </div>
-
-                      <div className="signin-remember">
-                        <label className="rm">
-                          <input type="checkbox" checked={terms} onChange={(e) => { setTerms(e.target.checked); setError(''); }} />
-                          <span>{c.terms}</span>
-                        </label>
-                      </div>
-
-                      <button type="submit" className={filled ? 'signin-submit' : 'signin-submit is-empty'} disabled={busy}>
-                        {busy ? c.working : c.submit}
-                      </button>
-
-                      {error && <p className="err-line" style={{ marginTop: 10 }} role="alert">{error}</p>}
-                    </form>
-
-                    <p className="auth-signup">
-                      {c.have}{' '}
-                      <span className="signup-link" role="link" tabIndex={0} onClick={() => navigate('/login')}>
-                        {c.signin}
-                      </span>
-                    </p>
-                  </>
+                {step < 4 && (
+                  <ol className="reg-steps" aria-label={c.title}>
+                    {c.steps.map((label, i) => (
+                      <li key={label} className={`reg-step${i === step ? ' is-on' : ''}${i < step ? ' is-done' : ''}`}>
+                        <span className="reg-step-num">{i < step ? '✓' : i + 1}</span>
+                        <span className="reg-step-label">{label}</span>
+                      </li>
+                    ))}
+                  </ol>
                 )}
 
-                <p className="auth-spacer" />
+                {!!error && <p className="err-line" role="alert">{error}</p>}
 
-                <p className="auth-lang">
-                  <span className={rtl ? 'on' : 'off'} onClick={() => switchLang('ar')}>العربية</span>
-                  <span className="sep" aria-hidden="true">|</span>
-                  <span className={rtl ? 'off' : 'on'} onClick={() => switchLang('en')}>English</span>
-                </p>
+                {step === 0 && (
+                  <div className="signin-form">
+                    <h2 className="reg-h2">{c.s1title}</h2>
+                    <p className="reg-hint">{c.s1hint}</p>
+
+                    <div className="signin-field">
+                      <label htmlFor="reg-name">{c.name}<span className="req">*</span></label>
+                      <input id="reg-name" className="signin-input" type="text" autoComplete="name" placeholder={c.namePh}
+                        value={fullName} onChange={(e) => { setFullName(e.target.value); setError(''); }} autoFocus />
+                    </div>
+
+                    <div className="signin-field signin-field--last">
+                      <label htmlFor="reg-username">{c.username}<span className="req">*</span></label>
+                      <input id="reg-username" className="signin-input" type="text" autoComplete="username" dir="ltr"
+                        placeholder={c.usernamePh} value={username}
+                        onChange={(e) => { setUsername(e.target.value.replace(/\s+/g, '')); setError(''); }} />
+                      <p className={`reg-hint reg-hint--${uname.state}`}>
+                        {uname.state === 'idle' ? c.usernameHint : uname.message}
+                      </p>
+                    </div>
+
+                    <button type="button" className="signin-submit" onClick={nextFromIdentity}>{c.next}</button>
+                    <p className="auth-alt">{c.have} <a className="signup-link" href="/login" onClick={(e) => { e.preventDefault(); navigate('/login'); }}>{c.signin}</a></p>
+                  </div>
+                )}
+
+                {step === 1 && (
+                  <div className="signin-form">
+                    <h2 className="reg-h2">{c.s2title}</h2>
+                    <p className="reg-hint">{c.s2hint}</p>
+
+                    <div className="signin-field">
+                      <label htmlFor="reg-company">{c.company}<span className="req">*</span></label>
+                      <input id="reg-company" className="signin-input" type="text" autoComplete="organization" placeholder={c.companyPh}
+                        value={companyName} onChange={(e) => { setCompanyName(e.target.value); setError(''); }} autoFocus />
+                    </div>
+
+                    <div className="signin-field">
+                      <label htmlFor="reg-activity">{c.activity}</label>
+                      <select id="reg-activity" className="signin-select" value={activity} onChange={(e) => setActivity(e.target.value)}>
+                        {(options.activities || []).map((a) => {
+                          const key = a.key ?? a.id;
+                          return <option key={key} value={key}>{a.label?.[lang] || a[lang] || a.label || key}</option>;
+                        })}
+                      </select>
+                    </div>
+
+                    <div className="signin-field signin-field--last">
+                      <label htmlFor="reg-region">{c.region}</label>
+                      <select id="reg-region" className="signin-select" value={region} onChange={(e) => setRegion(e.target.value)}>
+                        <option value="">{lang === 'ar' ? 'تلقائي حسب اللغة' : 'Automatic from the language'}</option>
+                        {(options.regions || []).map((r) => {
+                          const key = r.key ?? r.id ?? r.code;
+                          return <option key={key} value={key}>{r.label?.[lang] || r[lang] || r.label || key}</option>;
+                        })}
+                      </select>
+                    </div>
+
+                    <div className="reg-actions">
+                      <button type="button" className="reg-ghost" onClick={() => goStep(0)}>{c.prev}</button>
+                      <button type="button" className="signin-submit" onClick={nextFromCompany}>{c.next}</button>
+                    </div>
+                  </div>
+                )}
+
+                {step === 2 && (
+                  <div className="signin-form">
+                    <h2 className="reg-h2">{c.s3title}</h2>
+                    <p className="reg-hint">{c.s3hint}</p>
+
+                    <dl className="reg-plan">
+                      <div className="reg-plan-row"><dt>{c.company}</dt><dd>{companyName || '—'}</dd></div>
+                      <div className="reg-plan-row"><dt>{c.activity}</dt><dd>{plan?.activity?.label || activityLabel(activity)}</dd></div>
+                      <div className="reg-plan-row"><dt>{c.region}</dt><dd>{plan?.region || region || '—'}</dd></div>
+                      <div className="reg-plan-row"><dt>{c.currency}</dt><dd>{plan?.currency || '—'}{plan?.currencyName ? ` — ${plan.currencyName}` : ''}</dd></div>
+                      <div className="reg-plan-row"><dt>{c.timeZone}</dt><dd dir="ltr">{plan?.timeZone || '—'}</dd></div>
+                      <div className="reg-plan-row"><dt>{c.vat}</dt><dd>{plan ? (plan.tax?.vatEnabled ? `${plan.tax.vatRate}%` : (lang === 'ar' ? 'لا يوجد' : 'None')) : '—'}</dd></div>
+                      <div className="reg-plan-row"><dt>{c.invoice}</dt><dd dir="ltr">{plan?.invoice ? `${plan.invoice.prefix} · ${plan.invoice.defaultDueDays}d` : '—'}</dd></div>
+                      <div className="reg-plan-row"><dt>{c.chart}</dt><dd dir="ltr">{plan?.accounting?.chartTemplate || '—'}</dd></div>
+                      <div className="reg-plan-row"><dt>{c.locale}</dt><dd dir="ltr">{plan?.locale || '—'}</dd></div>
+                    </dl>
+
+                    {(plan?.notes || []).length > 0 && (
+                      <ul className="reg-notes">
+                        {plan.notes.map((n) => <li key={n}>{n}</li>)}
+                      </ul>
+                    )}
+
+                    <div className="reg-actions">
+                      <button type="button" className="reg-ghost" onClick={() => goStep(1)}>{c.prev}</button>
+                      <button type="button" className="reg-ghost" onClick={() => loadPlan({ companyName, activity, region, currency, lang })} disabled={planBusy}>
+                        {planBusy ? c.checking : c.recompute}
+                      </button>
+                      <button type="button" className="signin-submit" onClick={() => goStep(3)}>{c.next}</button>
+                    </div>
+                  </div>
+                )}
+
+                {step === 3 && (
+                  <form className="signin-form" onSubmit={submit} noValidate>
+                    <h2 className="reg-h2">{c.s4title}</h2>
+                    <p className="reg-hint">{c.s4hint}</p>
+
+                    <div className="signin-field">
+                      <label htmlFor="reg-pass">{c.pass}<span className="req">*</span></label>
+                      <div className="signin-pass">
+                        <input id="reg-pass" className="signin-input" type={showPass ? 'text' : 'password'} autoComplete="new-password"
+                          placeholder={c.passPh} value={password} onChange={(e) => { setPassword(e.target.value); setError(''); }} autoFocus />
+                        <button type="button" className="signin-reveal" onClick={() => setShowPass((v) => !v)} aria-label="show password">
+                          {showPass ? '🙈' : '👁'}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="signin-field">
+                      <label htmlFor="reg-pass2">{c.pass2}<span className="req">*</span></label>
+                      <input id="reg-pass2" className="signin-input" type={showPass ? 'text' : 'password'} autoComplete="new-password"
+                        placeholder={c.pass2Ph} value={passwordConfirm} onChange={(e) => { setPasswordConfirm(e.target.value); setError(''); }} />
+                    </div>
+
+                    <div className="signin-field">
+                      <label htmlFor="reg-email">{c.emailOpt}</label>
+                      <input id="reg-email" className="signin-input" type="email" autoComplete="email" dir="ltr"
+                        placeholder={c.emailPh} value={email} onChange={(e) => { setEmail(e.target.value); setError(''); }} />
+                      <p className="reg-hint">{c.emailHint}</p>
+                    </div>
+
+                    <label className="signin-remember reg-terms">
+                      <input type="checkbox" checked={terms} onChange={(e) => { setTerms(e.target.checked); setError(''); }} />
+                      <span>{c.terms}</span>
+                    </label>
+
+                    <div className="reg-actions">
+                      <button type="button" className="reg-ghost" onClick={() => goStep(2)}>{c.prev}</button>
+                      <button type="submit" className="signin-submit" disabled={busy}>{busy ? c.working : c.submit}</button>
+                    </div>
+                  </form>
+                )}
+
+                {step === 4 && result && (
+                  <div className="signin-form">
+                    <h2 className="reg-h2">{c.doneTitle}</h2>
+                    <p className="reg-hint">{c.doneBody}</p>
+
+                    <dl className="reg-plan">
+                      <div className="reg-plan-row"><dt>{c.company}</dt><dd>{result.company?.name || companyName}</dd></div>
+                      <div className="reg-plan-row"><dt>{c.username}</dt><dd dir="ltr">{result.user?.username || username}</dd></div>
+                      <div className="reg-plan-row"><dt>{c.owner}</dt><dd>{result.user?.full_name || fullName}</dd></div>
+                    </dl>
+
+                    <h3 className="reg-h3">{c.codesTitle}</h3>
+                    <p className="reg-hint reg-hint--bad">{c.codesHint}</p>
+                    <ol className="reg-codes">
+                      {(result.recoveryCodes || []).map((code) => <li key={code} className="reg-code" dir="ltr">{code}</li>)}
+                    </ol>
+
+                    <div className="reg-actions">
+                      <button type="button" className="reg-ghost" onClick={copyCodes}>{copied ? c.copied : c.copy}</button>
+                      <button type="button" className="reg-ghost" onClick={downloadCodes}>{c.download}</button>
+                    </div>
+
+                    <label className="signin-remember reg-terms">
+                      <input type="checkbox" checked={codesSaved} onChange={(e) => setCodesSaved(e.target.checked)} />
+                      <span>{c.codesAck}</span>
+                    </label>
+
+                    <button type="button" className="signin-submit" disabled={!codesSaved} onClick={enterDashboard}>{c.enter}</button>
+                  </div>
+                )}
               </div>
             </div>
           </div>
         </div>
       </main>
-
-      <footer className="auth-footer" />
     </div>
   );
 }

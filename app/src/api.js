@@ -132,8 +132,11 @@ export const api = {
   verify: (token) => request('POST', '/api/auth/verify', { body: { token } }),
   resendVerification: (email) => request('POST', '/api/auth/resend-verification', { body: { email } }),
 
-  login: ({ email, password, remember }) =>
-    request('POST', '/api/auth/login', { body: { email, password, remember: remember !== false, device: 'Electron' } }),
+  // Accepts a username or an email in the same field; the server decides which.
+  login: ({ identifier, email, password, remember }) =>
+    request('POST', '/api/auth/login', {
+      body: { identifier: identifier || email, password, remember: remember !== false, device: 'Electron' },
+    }),
   me: () => request('GET', '/api/auth/me'),
   logout: () => request('POST', '/api/auth/logout', { body: {} }),
   // Only restores an account its owner deactivated; admin suspensions refuse.
@@ -144,6 +147,18 @@ export const api = {
 
   forgot: (email, locale) => request('POST', '/api/auth/forgot-password', { body: { email, locale } }),
   reset: ({ token, password }) => request('POST', '/api/auth/reset-password', { body: { token, password } }),
+
+  /* ---- DAFTAR2-AUTH-002: offline local onboarding (no SMTP, no network) ---- */
+  localOptions: (lang) => request('GET', `/api/local/options?lang=${encodeURIComponent(lang || 'ar')}`),
+  localPlan: (body) => request('POST', '/api/local/plan', { body }),
+  usernameAvailable: (username) =>
+    request('GET', `/api/local/username-available?username=${encodeURIComponent(username || '')}`),
+  localRegister: (body) => request('POST', '/api/local/register', { body }),
+  // Redeems a single-use recovery code for a short-lived reset token.
+  recover: ({ username, code }) => request('POST', '/api/local/recover', { body: { username, code } }),
+  recoveryCodes: () => request('GET', '/api/local/recovery-codes'),
+  rotateRecoveryCodes: (password) =>
+    request('POST', '/api/local/recovery-codes/rotate', { body: { password } }),
   changePassword: ({ currentPassword, newPassword }) =>
     request('POST', '/api/auth/change-password', { body: { currentPassword, newPassword } }),
 

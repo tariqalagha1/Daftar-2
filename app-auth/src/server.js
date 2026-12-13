@@ -13,6 +13,7 @@ import express from 'express';
 import { config, smtpConfigured } from './config.js';
 import { query, ENGINE } from './db.js';
 import { authRouter } from './routes/auth.js';
+import { localRouter } from './routes/local.js';
 import { companiesRouter } from './routes/companies.js';
 import { stateRouter } from './routes/state.js';
 import { reportsRouter } from './routes/reports.js';
@@ -100,6 +101,8 @@ app.get('/api/meta', (req, res) => {
 });
 
 app.use('/api/auth', authRouter);
+// DAFTAR2-AUTH-002 — offline local onboarding (register / plan / recover).
+app.use('/api/local', localRouter);
 app.use('/api/companies', companiesRouter);
 app.use('/api/state', stateRouter);
 app.use('/api/reports', reportsRouter);

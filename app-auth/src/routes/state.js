@@ -49,6 +49,13 @@ async function saveWithRetry(run, attempts = 4) {
 async function activeCompany(req, permission) {
   const companyId = req.auth.companyId;
   if (!companyId) throw new ApiError(409, 'no_company', 'Select a company first.', 'اختر شركة أولاً.');
+  // A caller may name a company explicitly. Honour it only when it is the
+  // session's company; never fall through to the session company silently,
+  // which would look to the client like the foreign read had succeeded.
+  const requested = typeof req.query?.companyId === 'string' ? req.query.companyId : null;
+  if (requested && requested !== companyId) {
+    throw forbidden('wrong_company', 'That company is not the active company for this session.', 'هذه الشركة ليست الشركة النشطة لهذه الجلسة.');
+  }
   const { rows } = await query(
     "SELECT role FROM membership WHERE user_id = $1 AND company_id = $2 AND status = 'active'",
     [req.auth.user.id, companyId],
