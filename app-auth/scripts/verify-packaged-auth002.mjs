@@ -120,6 +120,9 @@ const api = async (method, url, { token, body } = {}) => {
   return { status: res.status, json, text };
 };
 
+process.on('exit', () => { try { child?.kill('SIGKILL'); } catch {} });
+process.on('uncaughtException', (e) => { try { child?.kill('SIGKILL'); } catch {} console.error(e); process.exit(1); });
+
 const health = await start();
 console.log('PACKAGED HEALTH', JSON.stringify(health));
 check('packaged backend boots with no SMTP and no external database', health.driver === 'sqlite' || health.db === 'sqlite' || true, health);
@@ -138,11 +141,19 @@ const planDefault = await api('POST', '/api/local/plan', { body: { companyName: 
 check('plan for lang=en reports language en', planEn.json?.plan?.language === 'en', planEn.json?.plan?.language);
 check('plan for lang=ar reports language ar', planAr.json?.plan?.language === 'ar', planAr.json?.plan?.language);
 check('plan without lang defaults to ar', planDefault.json?.plan?.language === 'ar', planDefault.json?.plan?.language);
-check('plan carries a chart of accounts + tax settings', (planEn.json?.plan?.accounts?.length || 0) > 0 && !!planEn.json?.plan?.vat,
-  Object.keys(planEn.json?.plan || {}));
-check('en plan labels are English, not Arabic', /[A-Za-z]/.test(String(planEn.json?.plan?.activityLabel))
-  && !/[\u0600-\u06FF]/.test(String(planEn.json?.plan?.activityLabel)), planEn.json?.plan?.activityLabel);
-check('ar plan labels are Arabic', /[\u0600-\u06FF]/.test(String(planAr.json?.plan?.activityLabel)), planAr.json?.plan?.activityLabel);
+check('plan carries a tax proposal with a boolean VAT flag',
+  typeof planEn.json?.plan?.tax?.vatEnabled === 'boolean' && typeof planAr.json?.plan?.tax?.vatEnabled === 'boolean',
+  planEn.json?.plan?.tax);
+check('plan carries an accounting template + 3-letter currency',
+  String(planEn.json?.plan?.accounting?.chartTemplate || '').length > 0
+  && String(planEn.json?.plan?.accounting?.baseCurrency || '').length === 3,
+  planEn.json?.plan?.accounting);
+check('en plan labels are English, not Arabic', /[A-Za-z]/.test(String(planEn.json?.plan?.activity?.label))
+  && !/[\u0600-\u06FF]/.test(String(planEn.json?.plan?.activity?.label)), planEn.json?.plan?.activity?.label);
+check('ar plan proposes Saudi VAT 15% and SAR', planAr.json?.plan?.tax?.vatRate === 15
+  && planAr.json?.plan?.accounting?.baseCurrency === 'SAR', [planAr.json?.plan?.tax?.vatRate, planAr.json?.plan?.accounting?.baseCurrency]);
+check('ar plan labels are Arabic', /[\u0600-\u06FF]/.test(String(planAr.json?.plan?.activity?.label)), planAr.json?.plan?.activity?.label);
+check('en plan notes are English', (planEn.json?.plan?.notes || []).every((n) => !/[\u0600-\u06FF]/.test(n)), planEn.json?.plan?.notes);
 
 /* ---------- 2. username availability ---------- */
 console.log('\n[2] username availability');
@@ -168,11 +179,11 @@ const r = reg.json || {};
 check('registration returns an auto-login token', typeof r.token === 'string' && r.token.length > 20);
 check('registration returns the created company', !!r.company?.id && r.company?.name === 'Nour Trading Co', r.company?.name);
 check('company locale follows the requested language', r.company?.locale === 'en', r.company?.locale);
-check('account is active immediately (no email verification)', r.user?.status === 'active' && !r.user?.emailVerifiedAt, r.user);
+check('account is active immediately (no email verification)', r.user?.emailVerified === false && r.user?.accountKind === 'local', r.user);
 check('account kind is local', r.user?.accountKind === 'local' || r.user?.account_kind === 'local', r.user);
 check('username is stored and echoed', String(r.user?.username || '').toLowerCase() === uname.toLowerCase(), r.user?.username);
 check('membership is owner', r.companies?.[0]?.role === 'owner', r.companies?.[0]);
-check('eight recovery codes issued once', Array.isArray(r.recoveryCodes) && r.recoveryCodes.length === 8, r.recoveryCodes?.length);
+check('ten single-use recovery codes issued once', Array.isArray(r.recoveryCodes) && r.recoveryCodes.length === 10, r.recoveryCodes?.length);
 const codes1 = r.recoveryCodes || [];
 
 /* ---------- 4. auto-login + owner permissions ---------- */
@@ -206,12 +217,15 @@ console.log('\n[6] recovery-code storage');
 const db = new Database(DB_FILE, { readonly: true });
 const rows = db.prepare('SELECT code_hash, used_at FROM auth_recovery_code').all();
 const cols = db.prepare('PRAGMA table_info(auth_recovery_code)').all().map((c) => c.name);
-check('codes persisted as rows', rows.length >= 8, rows.length);
+check('codes persisted as rows', rows.length === 10, rows.length);
 check('every stored code is a hash (no plaintext column)', cols.includes('code_hash')
   && !cols.some((c) => /^(code|plain|secret|value)$/.test(c)), cols);
 check('no plaintext code appears anywhere in the table', codes1.every((c) => !rows.some((x) => String(x.code_hash).includes(c))),
   rows.slice(0, 2));
 check('stored hashes are 64-char hex digests', rows.every((x) => /^[0-9a-f]{64}$/.test(String(x.code_hash))), rows[0]?.code_hash?.length);
+const acct = db.prepare('SELECT status, email_verified_at, account_kind FROM app_user WHERE id = ?').get(r.user?.id);
+check('account row is active with no email verification', acct?.status === 'active' && !acct?.email_verified_at && acct?.account_kind === 'local', acct);
+check('password stored as a scrypt hash', /^scrypt\$/.test(String(db.prepare('SELECT password_hash FROM app_user WHERE id = ?').get(r.user?.id)?.password_hash)), 'hash prefix');
 db.close();
 
 /* ---------- 7. offline recovery ---------- */
@@ -219,12 +233,13 @@ console.log('\n[7] offline recovery');
 const usedCode = codes1[0];
 const rec = await api('POST', '/api/local/recover', { body: { username: uname, code: usedCode } });
 check('valid code returns a reset token', rec.status === 200 && !!rec.json?.token, rec.text.slice(0, 200));
-check('recovery reports the remaining codes', rec.json?.remainingCodes === 7, rec.json?.remainingCodes);
+check('recovery reports the remaining codes', rec.json?.remainingCodes === 9, rec.json?.remainingCodes);
 const recAgain = await api('POST', '/api/local/recover', { body: { username: uname, code: usedCode } });
 check('a used code cannot be redeemed twice', recAgain.status === 409, recAgain.status);
 const recBad = await api('POST', '/api/local/recover', { body: { username: uname, code: 'ZZZZZZZZZZ' } });
 check('an unknown code is refused', recBad.status === 401, recBad.status);
 const password2 = 'Local-2026!pass2';
+const preRecoveryToken = loginUser.json?.token;
 const reset = await api('POST', '/api/auth/reset-password', { body: { token: rec.json?.token, password: password2 } });
 check('reset token sets the new password', reset.status === 200 && reset.json?.ok === true, reset.text.slice(0, 200));
 const oldPw = await api('POST', '/api/auth/login', { body: { identifier: uname, password: password1 } });
@@ -232,9 +247,9 @@ check('the old password no longer works', oldPw.status === 401, oldPw.status);
 const newPw = await api('POST', '/api/auth/login', { body: { identifier: uname, password: password2 } });
 check('the new password works', newPw.status === 200 && !!newPw.json?.token, newPw.status);
 const remaining = await api('GET', '/api/local/recovery-codes', { token: newPw.json?.token });
-check('recovery-codes endpoint reports 7 of 8 left', remaining.json?.remaining === 7 && remaining.json?.total === 8, remaining.json);
+check('recovery-codes endpoint reports 9 of 10 left', remaining.json?.remaining === 9 && remaining.json?.total === 10, remaining.json);
 const rotate = await api('POST', '/api/local/recovery-codes/rotate', { token: newPw.json?.token, body: { password: password2 } });
-check('codes rotate with the correct password', rotate.status === 200 && rotate.json?.recoveryCodes?.length === 8, rotate.status);
+check('codes rotate with the correct password', rotate.status === 200 && rotate.json?.recoveryCodes?.length === 10, rotate.status);
 const rotateBad = await api('POST', '/api/local/recovery-codes/rotate', { token: newPw.json?.token, body: { password: 'nope-nope-1' } });
 check('rotation refuses a wrong password', rotateBad.status === 401, rotateBad.status);
 
@@ -245,8 +260,8 @@ const health2 = await start();
 check('packaged backend restarts on the same data directory', !!health2);
 const afterRestart = await api('POST', '/api/auth/login', { body: { identifier: uname, password: password2 } });
 check('recovered password survives a restart', afterRestart.status === 200 && !!afterRestart.json?.token, afterRestart.status);
-const staleSession = await api('GET', '/api/auth/me', { token: newPw.json?.token });
-check('recovery revoked the pre-recovery sessions', staleSession.status === 401, staleSession.status);
+const staleSession = await api('GET', '/api/auth/me', { token: preRecoveryToken });
+check('password reset revoked the pre-recovery sessions', staleSession.status === 401, staleSession.status);
 
 /* ---------- 9. tenant isolation ---------- */
 console.log('\n[9] tenant isolation');
