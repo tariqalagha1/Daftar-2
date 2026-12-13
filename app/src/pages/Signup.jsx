@@ -76,7 +76,7 @@ const COPY = {
     download: 'تنزيل ملف',
     enter: 'الدخول إلى لوحة التحكم',
     codesAck: 'حفظت الرموز في مكان آمن',
-    company: 'الشركة',
+    companyField: 'الشركة',
     owner: 'الدور: مالك',
     // errors
     errName: 'اكتب اسمك (حرفان على الأقل).',
@@ -146,7 +146,7 @@ const COPY = {
     download: 'Download a file',
     enter: 'Enter the dashboard',
     codesAck: 'I saved the codes somewhere safe',
-    company: 'Company',
+    companyField: 'Company',
     owner: 'Role: owner',
     errName: 'Type your name (2 characters or more).',
     errUsername: 'Invalid username: start with a letter, 3–32 characters.',
@@ -476,7 +476,7 @@ export default function Signup() {
                     <p className="reg-hint">{c.s3hint}</p>
 
                     <dl className="reg-plan">
-                      <div className="reg-plan-row"><dt>{c.company}</dt><dd>{companyName || '—'}</dd></div>
+                      <div className="reg-plan-row"><dt>{c.companyField}</dt><dd>{companyName || '—'}</dd></div>
                       <div className="reg-plan-row"><dt>{c.activity}</dt><dd>{plan?.activity?.label || activityLabel(activity)}</dd></div>
                       <div className="reg-plan-row"><dt>{c.region}</dt><dd>{plan?.region || region || '—'}</dd></div>
                       <div className="reg-plan-row"><dt>{c.currency}</dt><dd>{plan?.currency || '—'}{plan?.currencyName ? ` — ${plan.currencyName}` : ''}</dd></div>
@@ -550,7 +550,7 @@ export default function Signup() {
                     <p className="reg-hint">{c.doneBody}</p>
 
                     <dl className="reg-plan">
-                      <div className="reg-plan-row"><dt>{c.company}</dt><dd>{result.company?.name || companyName}</dd></div>
+                      <div className="reg-plan-row"><dt>{c.companyField}</dt><dd>{result.company?.name || companyName}</dd></div>
                       <div className="reg-plan-row"><dt>{c.username}</dt><dd dir="ltr">{result.user?.username || username}</dd></div>
                       <div className="reg-plan-row"><dt>{c.owner}</dt><dd>{result.user?.full_name || fullName}</dd></div>
                     </dl>
