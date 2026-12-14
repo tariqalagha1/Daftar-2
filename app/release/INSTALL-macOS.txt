@@ -1,0 +1,15 @@
+دفتر ٢ | Daftar 2
+
+1. اسحب "Daftar 2.app" إلى مجلد التطبيقات (Applications).
+2. افتح البرنامج بالنقر المزدوج على أيقونته.
+3. لا يحتاج PostgreSQL ولا أي خطوة أخرى: قاعدة البيانات تُنشأ تلقائياً داخل مجلد التطبيق.
+
+1. Drag "Daftar 2.app" into Applications.
+2. Double-click the icon to open the program.
+3. No PostgreSQL and no other step: the database is created automatically inside
+   ~/Library/Application Support/Daftar 2/data/daftar2.sqlite
+
+ملاحظة: التطبيق غير موقّع بشهادة Apple Developer، لذا في أول تشغيل:
+انقر بزر الفأرة الأيمن على الأيقونة ← Open ← Open.
+Note: this build is not signed with an Apple Developer certificate, so on first launch
+right-click the icon → Open → Open.

@@ -1,0 +1,68 @@
+{
+  "release": "Daftar 2",
+  "version": "1.0.0",
+  "generated": "2026-12-13 14:19:40 +0300",
+  "source": {
+    "commit": "d0bf328b1c2643f12e0a7512e8f9fdfd90562c00",
+    "commit_date": "2026-12-13 13:28:40 +0300",
+    "subject": "fix(signup): unshadow COPY.company so the review plan shows the company label",
+    "working_tree_clean": true
+  },
+  "artifacts": [
+    {
+      "file": "Daftar2-1.0.0-macOS-x64.zip",
+      "bytes": 117336287,
+      "sha256": "71b51d2a3605f1dc3ddb62ebb60f2ba61f9d017fe0c870759945cc905b8cc9ab",
+      "mtime": "2026-12-13 13:13:42 ",
+      "status": "current — verified contains d0bf328",
+      "note": "built 13:13 from the accepted 13:12 bundle; asar byte-identical across all three artifacts"
+    },
+    {
+      "file": "Daftar2-1.0.0-windows-x64.zip",
+      "bytes": 123850784,
+      "sha256": "c19d2e6a2833e990ac48cf9aaeae612362ae5746e26882c6239af89ea9e497cd",
+      "mtime": "2026-12-13 13:59:53 ",
+      "status": "current — rebuilt 13:59 (was stale)",
+      "note": "previous copy contained the pre-fix renderer; rebuilt from d0bf328"
+    },
+    {
+      "file": "Daftar2-Setup-x64.exe",
+      "bytes": 84568250,
+      "sha256": "a04b50992f27feb668738e0617e7242947054b476222f83e6b9f62da7b8c8e70",
+      "mtime": "2026-12-13 14:17:11 ",
+      "status": "current — rebuilt 14:17 (was stale)",
+      "note": "NSIS 3 Unicode; payload resources/app.asar verified identical to the rebuilt portable folder"
+    }
+  ],
+  "verification": {
+    "method": "Extracted app.asar from each artifact (unzip -p / 7z), parsed the asar file table and compared every file byte-for-byte against a fresh `npm run build` of d0bf328 and the source tree.",
+    "asar_identical_across_artifacts": true,
+    "asar_entries_per_artifact": 178,
+    "dist_files_matched": "170/170 in all three artifacts (renderer bundle index-CTJT5Sh6.js, CSS, index.html, prerendered routes)",
+    "app_auth_src_matched": "31/31 in all three artifacts",
+    "desktop_scripts_matched": "main.cjs, preload.cjs, backend.cjs, test-backend.cjs, desktop/package.json",
+    "renderer_bundle_sha256": "4fd08f9fbef269cefd264ff3a39411a7d090629d428743dc8ce148eb2e982b53",
+    "mac_app_asar_sha256": "a21617f0e4106286ec44de2c53126c1151d76634cf5748455cc6c1ad94367d34",
+    "zip_integrity": "unzip -t: no errors (both zips)",
+    "nsis_archive": "7z: Type=Nsis, SubType=NSIS-3 Unicode, opens cleanly"
+  },
+  "certification": {
+    "macos_runtime": "PASS — DAFTAR2-AUTH-002 GUI acceptance approved (offline Smart Local Registration, Arabic + English, quit/relaunch re-login). Evidence: ~/Desktop/daftar-auth002-evidence/ (8 screenshots).",
+    "windows_runtime": "PENDING — physical Windows testing required. Artifacts are built and content-verified only; no Windows runtime acceptance has been performed.",
+    "builds_reproducible_from": "git commit d0bf328b1c2643f12e0a7512e8f9fdfd90562c00"
+  },
+  "cleanup": {
+    "temporary_recovery_code_files": "deleted (/tmp/daftar-auth002-gui/recovery-codes.txt and ~/Desktop/daftar-auth002-evidence/recovery-codes.txt) after confirming the single test account 'nour' exists only in the isolated profile /tmp/daftar-auth002-gui/profile (real store untouched)",
+    "processes": "no Daftar 2 / node / makensis processes running; port 9333 free"
+  },
+  "notes": [
+    "The pre-rebuild Windows zip (12:48) and installer (13:00) copies could not be preserved byte-exact: the build tools rewrote those paths in place (the NSIS output writes through the existing inode). Rollback for Windows therefore rests on the preserved 12:47 baseline in previous/.",
+    "Cosmetic, non-blocking: auth page window <title> remains Arabic after switching the UI to English (dashboard title updates correctly)."
+  ],
+  "locations": {
+    "release_dir": "/Users/tariqalagha/Documents/Craft Anything/Daftar-2/app/release",
+    "macos_bundle": "/Users/tariqalagha/Documents/Craft Anything/Daftar-2/app/release/Daftar 2-darwin-x64/Daftar 2.app",
+    "windows_portable": "/Users/tariqalagha/Documents/Craft Anything/Daftar-2/app/release/Daftar 2-win32-x64",
+    "source_repo": "/Users/tariqalagha/Documents/Craft Anything/Daftar-2"
+  }
+}

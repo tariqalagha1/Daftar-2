@@ -1,0 +1,419 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>دفتر ٢ &mdash; دليل المستخدم</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  margin: 0; color: #16302b; background: #fff;
+  font: 11.4pt/1.72 -apple-system, "SF Arabic", "Geeza Pro", "Noto Naskh Arabic",
+        "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+.sheet { max-width: 190mm; margin: 0 auto; padding: 0; }
+[dir="rtl"] body { line-height: 1.95; }
+
+/* ---------- cover ---------- */
+.cover { min-height: 245mm; display: flex; flex-direction: column; justify-content: space-between;
+         padding: 6mm 0 4mm; page-break-after: always; }
+.cover .top { border-bottom: 2.5pt solid #0f6b5c; padding-bottom: 8mm; }
+.brand { font-size: 30pt; font-weight: 800; letter-spacing: -0.5pt; color: #0f6b5c; }
+.brandsub { font-size: 9pt; letter-spacing: 3.4pt; color: #7b8f8a; margin-top: 2mm; text-transform: uppercase; }
+.kick { display: inline-block; margin-top: 14mm; font-size: 9pt; letter-spacing: 2.6pt;
+        text-transform: uppercase; color: #a9713f; }
+h1.title { font-size: 40pt; line-height: 1.06; margin: 3mm 0 0; letter-spacing: -1.2pt; }
+.lead { font-size: 13.5pt; color: #415852; max-width: 140mm; line-height: 1.6; margin-top: 6mm; }
+.badges { display: flex; flex-wrap: wrap; gap: 2.4mm; margin-top: 7mm; }
+.badge { border: 0.6pt solid #cfdad6; border-radius: 999px; padding: 1.4mm 3.6mm;
+         font-size: 8.6pt; color: #38554e; }
+.cover .bot { border-top: 0.6pt solid #dbe4e1; padding-top: 5mm; font-size: 9pt; color: #74898a; }
+.cover .bot .ver { color: #16302b; font-weight: 650; }
+
+/* ---------- toc ---------- */
+.toc { page-break-after: always; }
+.toc h2 { font-size: 15pt; margin: 0 0 5mm; letter-spacing: -0.2pt; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { display: flex; align-items: baseline; gap: 2mm; padding: 1.1mm 0;
+          border-bottom: 0.4pt dotted #dfe7e4; }
+.toc .n { color: #0f6b5c; font-weight: 700; min-width: 8mm; }
+.toc .t { font-weight: 600; }
+.toc .s { color: #7b8f8a; font-size: 9.4pt; }
+.toc .fill { flex: 1; }
+
+/* ---------- sections ---------- */
+section.chap { page-break-before: always; }
+section.chap > header { margin: 0 0 6mm; padding-bottom: 3mm; border-bottom: 2pt solid #0f6b5c; }
+.chap .num { font-size: 8.6pt; letter-spacing: 2.4pt; color: #a9713f; text-transform: uppercase; }
+.chap h2 { font-size: 22pt; line-height: 1.15; margin: 1.5mm 0 1mm; letter-spacing: -0.5pt; color: #10312c; }
+.chap .sub { color: #6b8280; font-size: 10.6pt; }
+h3 { font-size: 13.2pt; margin: 7mm 0 2mm; color: #0f6b5c; letter-spacing: -0.2pt; }
+h4 { font-size: 11.4pt; margin: 5mm 0 1.5mm; }
+p { margin: 0 0 3mm; }
+strong, b { font-weight: 700; color: #0d2b26; }
+ul { margin: 0 0 3.5mm; padding-inline-start: 5.5mm; }
+li { margin-bottom: 1.6mm; }
+code { font: 10pt/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: #f2f6f5;
+       border: 0.4pt solid #e2eae8; border-radius: 2pt; padding: 0.2mm 1.2mm; }
+.kbd { display: inline-block; font: 9.2pt/1.4 ui-monospace, "SF Mono", Menlo, monospace;
+       border: 0.5pt solid #c6d3cf; border-bottom-width: 1.6pt; border-radius: 3pt;
+       padding: 0.3mm 1.6mm; background: #f7faf9; }
+.small { font-size: 8.8pt; color: #7b8f8a; }
+
+/* ---------- steps ---------- */
+ol.steps { counter-reset: s; list-style: none; margin: 0 0 4mm; padding: 0; }
+ol.steps > li { counter-increment: s; position: relative; padding-inline-start: 9mm;
+                margin-bottom: 2.6mm; }
+ol.steps > li::before { content: counter(s); position: absolute; inset-inline-start: 0; top: 0.2mm;
+  width: 6mm; height: 6mm; border-radius: 50%; background: #0f6b5c; color: #fff;
+  font-size: 8.6pt; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+
+/* ---------- tables ---------- */
+table { width: 100%; border-collapse: collapse; margin: 1mm 0 4.5mm; font-size: 10pt; }
+thead th { background: #eef4f2; text-align: start; font-weight: 700; color: #0d3a33;
+           border-bottom: 1.2pt solid #b9cdc7; padding: 2.2mm 2.6mm; }
+tbody td { padding: 2mm 2.6mm; border-bottom: 0.4pt solid #e4ecea; vertical-align: top; }
+tbody tr:nth-child(even) td { background: #fafcfb; }
+table.tight { font-size: 9.4pt; }
+table.tight td, table.tight th { padding: 1.6mm 2.2mm; }
+thead { display: table-header-group; }
+tr { page-break-inside: avoid; }
+
+/* ---------- callouts ---------- */
+.box { border-inline-start: 3pt solid #0f6b5c; background: #f4f8f7; border-radius: 2pt;
+       padding: 3.2mm 4mm; margin: 3mm 0 4.5mm; page-break-inside: avoid; }
+.box .bt { font-weight: 750; font-size: 9.6pt; letter-spacing: 0.2pt; margin-bottom: 1.2mm;
+           text-transform: none; color: #0f6b5c; }
+.box.note { border-inline-start-color: #4a7ba7; background: #f4f7fb; }
+.box.note .bt { color: #31597d; }
+.box.tip { border-inline-start-color: #6a8c3f; background: #f6f9f1; }
+.box.tip .bt { color: #4f6b2c; }
+.box.warn { border-inline-start-color: #b2512f; background: #fdf5f2; }
+.box.warn .bt { color: #9a4326; }
+
+/* ---------- figures ---------- */
+figure.fig { margin: 4mm 0 5mm; page-break-inside: avoid; }
+figure.fig img { width: 100%; border: 0.5pt solid #d8e2df; border-radius: 3pt; display: block; }
+figure.fig figcaption { font-size: 9pt; color: #6b8280; margin-top: 2mm; line-height: 1.5; }
+
+/* ---------- key/value lists ---------- */
+dl.plain { margin: 0 0 4mm; }
+dl.plain dt { font-weight: 700; color: #0d2b26; margin-top: 2.4mm; }
+dl.plain dd { margin: 0.4mm 0 0; color: #3d554f; }
+
+/* ---------- appendix ---------- */
+.apx h3 { font-size: 12pt; margin: 6mm 0 1.5mm; }
+.apx .meta { font-size: 9.2pt; color: #7b8f8a; margin-bottom: 1mm; }
+
+/* ---------- checklist ---------- */
+ul.check { list-style: none; padding-inline-start: 0; }
+ul.check li { padding-inline-start: 7mm; position: relative; }
+ul.check li::before { content: "\2713"; position: absolute; inset-inline-start: 0; color: #0f6b5c;
+                      font-weight: 700; }
+
+/* ---------- footer ---------- */
+.end { margin-top: 10mm; padding-top: 4mm; border-top: 0.6pt solid #dbe4e1;
+       font-size: 8.8pt; color: #7b8f8a; text-align: center; }
+</style></head><body><div class="sheet">
+<div class="cover"><div class="top">
+<div class="brand">دفتر ٢</div><div class="brandsub">DAFTAR 2</div>
+<div class="kick">دليل المستخدم</div>
+<h1 class="title">دليل المستخدم</h1>
+<p class="lead">كل ما تحتاجه لإدارة مبيعاتك ومخزونك وحساباتك على جهازك — من أول تسجيل دخول إلى أول ميزانية عمومية.</p>
+<div class="badges"><span class="badge">الإصدار 1.0.0</span><span class="badge">macOS و Windows</span><span class="badge">يعمل دون إنترنت</span><span class="badge">عربي / English</span></div>
+</div><div class="bot"><div class="ver">الإصدار 1.0.0 — ديسمبر 2026</div><div>أُعدّ هذا الدليل ليطابق النسخة النهائية المعتمدة</div></div></div>
+<div class="toc"><h2>المحتويات</h2><ol>
+<li><span class="n">١</span><span class="t">عن هذا الدليل</span><span class="fill"></span><span class="s">لمن كُتب، وكيف تقرؤه</span></li>
+<li><span class="n">٢</span><span class="t">نظرة عامة</span><span class="fill"></span><span class="s">ما يفعله دفتر ٢، وكيف يعمل</span></li>
+<li><span class="n">٣</span><span class="t">التثبيت</span><span class="fill"></span><span class="s">macOS و Windows</span></li>
+<li><span class="n">٤</span><span class="t">إنشاء حسابك وشركتك</span><span class="fill"></span><span class="s">مساعد التسجيل في أربع خطوات</span></li>
+<li><span class="n">٥</span><span class="t">الدخول والخروج واللغة</span><span class="fill"></span><span class="s">الاستخدام اليومي للحساب</span></li>
+<li><span class="n">٦</span><span class="t">لوحة التحكم</span><span class="fill"></span><span class="s">صورة أسبوعك في شاشة واحدة</span></li>
+<li><span class="n">٧</span><span class="t">العملاء والموردون</span><span class="fill"></span><span class="s">من تبيع له ومن تشتري منه</span></li>
+<li><span class="n">٨</span><span class="t">المنتجات والمخزون</span><span class="fill"></span><span class="s">ما تبيعه، وكم لديك منه</span></li>
+<li><span class="n">٩</span><span class="t">المبيعات</span><span class="fill"></span><span class="s">من العرض إلى التحصيل</span></li>
+<li><span class="n">١٠</span><span class="t">المشتريات</span><span class="fill"></span><span class="s">ما تشتريه، وما عليك منه</span></li>
+<li><span class="n">١١</span><span class="t">المحاسبة</span><span class="fill"></span><span class="s">دليل الحسابات والقيود</span></li>
+<li><span class="n">١٢</span><span class="t">الموارد البشرية</span><span class="fill"></span><span class="s">الموظفون ورواتبهم</span></li>
+<li><span class="n">١٣</span><span class="t">المدفوعات</span><span class="fill"></span><span class="s">المحفظة والروابط والتسويات</span></li>
+<li><span class="n">١٤</span><span class="t">التقارير</span><span class="fill"></span><span class="s">الأرقام التي تُقرّر بها</span></li>
+<li><span class="n">١٥</span><span class="t">الإعدادات</span><span class="fill"></span><span class="s">حسابك وبيانات شركتك</span></li>
+<li><span class="n">١٦</span><span class="t">الإدارة والفريق</span><span class="fill"></span><span class="s">من يستطيع فعل ماذا</span></li>
+<li><span class="n">١٧</span><span class="t">النسخ الاحتياطي والاستعادة</span><span class="fill"></span><span class="s">احمِ عملك في دقيقة</span></li>
+<li><span class="n">١٨</span><span class="t">أين تُحفظ بياناتك</span><span class="fill"></span><span class="s">الملفات، والنقل، والترقية</span></li>
+<li><span class="n">١٩</span><span class="t">حل المشكلات</span><span class="fill"></span><span class="s">أشهر ما يعترضك، وحلّه</span></li>
+<li><span class="n">٢٠</span><span class="t">معلومات الإصدار</span><span class="fill"></span><span class="s">ما بين يديك الآن</span></li>
+<li><span class="n">أ</span><span class="t">ملحق: الشاشات وحقولها</span><span class="fill"></span><span class="s">مرجع سريع لكل شاشة وما فيها</span></li>
+</ol></div>
+<section class="chap">
+<header><div class="num">الفصل ١</div><h2>عن هذا الدليل</h2><div class="sub">لمن كُتب، وكيف تقرؤه</div></header>
+<p>هذا الدليل يشرح خطوة بخطوة كيف تُثبّت دفتر ٢ على جهازك، وتُنشئ حسابك وشركتك، ثم تُدير عملك اليومي: العملاء، المنتجات، الفواتير، المشتريات، القيود، الرواتب، والتقارير.</p>
+<p>كُتب لصاحب المنشأة وللموظف على حدّ سواء. لا تحتاج خلفية محاسبية ولا خلفية تقنية لاتّباعه؛ وكل ما يظهر فيه من أسماء شاشات وأزرار هو ما تراه أمامك على الشاشة فعلاً.</p>
+<h3>كيف تقرأ هذا الدليل</h3>
+<table class="tight"><thead><tr><th>العنصر</th><th>المعنى</th></tr></thead><tbody><tr><td>خطوات مرقّمة <span class='small'>(١ ٢ ٣)</span></td><td>نفّذها بالترتيب من أعلى إلى أسفل.</td></tr><tr><td>صندوق <b>ملاحظة</b></td><td>تفصيل يوضّح شيئاً قد تلاحظه ولا يوقف العمل.</td></tr><tr><td>صندوق <b>تنبيه</b></td><td>أمر يستحق الحذر — تجاهله قد يُفقدك بيانات أو وقتاً.</td></tr><tr><td>صندوق <b>نصيحة</b></td><td>طريقة أسرع أو أفضل للعمل.</td></tr><tr><td>جداول</td><td>مقارنة سريعة بين شاشات، حقول، أو حلول.</td></tr></tbody></table>
+<h3>أين تبدأ</h3>
+<ul><li>إن كان دفتر ٢ غير مثبّت بعد: ابدأ من الفصل ٣ ثم الفصل ٤.</li><li>إن كان الحساب جاهزاً وتريد إصدار أول فاتورة: اقرأ الفصل ٧ ثم الفصل ٩.</li><li>إن كانت لديك مشكلة الآن: اذهب مباشرة إلى الفصل ١٩ (حل المشكلات).</li></ul>
+<div class="box note"><div class="bt">عن هذه النسخة</div>يطابق هذا الدليل الإصدار 1.0.0 المعتمد (المصدر d0bf328). إن اختلف ما تراه على شاشتك عن الدليل، فغالباً أنت على إصدار أحدث — راجع الفصل ٢٠ للتحقق من رقم إصدارك.</div>
+</section>
+<section class="chap">
+<header><div class="num">الفصل ٢</div><h2>نظرة عامة</h2><div class="sub">ما يفعله دفتر ٢، وكيف يعمل</div></header>
+<p>دفتر ٢ برنامج محاسبة ومبيعات كامل يعمل <strong>على جهازك</strong>. لا يرسل بياناتك إلى أي خادم خارجي، ولا يحتاج إنترنت ليعمل، ولا يحتاج بريداً إلكترونياً لتفعيل الحساب.</p>
+<h3>أربع خصائص تحكم كل شيء</h3>
+<ul><li><strong>بياناتك في جهازك.</strong> كل شيء يُحفظ في ملف قاعدة بيانات واحد على القرص، ويمكنك نسخه احتياطياً ونقله متى شئت.</li><li><strong>محرّك واحد للأرقام.</strong> الفواتير والقيود والتقارير كلها تُقرأ من نفس المحرّك المحاسبي، فلا يختلف رقم في تقرير عن رقم في فاتورة.</li><li><strong>واجهة بلغتين.</strong> عربي وإنجليزي، مع اتجاه صحيح لكل لغة، ويمكنك التبديل في أي لحظة.</li><li><strong>صلاحيات واضحة.</strong> مالك ومدير ومحاسب وكاشير ومطّلع — لكل واحد ما يلزمه فقط.</li></ul>
+<h3>القائمة الرئيسية</h3>
+<p>تظهر مجموعات العمل في القائمة الجانبية، وكل مجموعة تُفتح لتُظهر شاشاتها:</p>
+<table><thead><tr><th>المجموعة</th><th>ما تجده داخلها</th></tr></thead><tbody><tr><td>الرئيسية</td><td>لوحة التحكم.</td></tr><tr><td>المبيعات</td><td>فواتير المبيعات، عروض الأسعار، قوائم الأسعار، مرتجعات المبيعات، نقاط البيع، الورديات.</td></tr><tr><td>المشتريات</td><td>فواتير المشتريات وأوامر الشراء.</td></tr><tr><td>المنتجات والمخزون</td><td>المنتجات، تصنيفات المنتجات، المستودعات، الجرد، التحويل بين المستودعات، وحدات القياس.</td></tr><tr><td>العملاء والموردون</td><td>العملاء وأرصدتهم، الموردون وما عليك لهم.</td></tr><tr><td>المحاسبة</td><td>دليل الحسابات، قيود اليومية، القيود المحاسبية، سندات القبض.</td></tr><tr><td>الموارد البشرية</td><td>الموظفون، الحضور والانصراف، إدارة الإجازات، الرواتب، العطلات، الإعلانات.</td></tr><tr><td>المدفوعات</td><td>المحفظة، روابط الدفع، سجل العمليات، التسويات.</td></tr><tr><td>الإعدادات</td><td>أنواع المستخدمين، الأدوار والصلاحيات، الضرائب، طرق الدفع، الفروع، ترقيم المستندات.</td></tr></tbody></table>
+<p>ويظهر أعلى القائمة زر حسابك، ومنه تصل إلى ملفك الشخصي، وتبديل اللغة، وتسجيل الخروج، وقائمة شركاتك إن كان لديك أكثر من شركة.</p>
+<div class="box note"><div class="bt">أول حساب في التثبيت</div>أول حساب تُنشئه يصبح <strong>مالك</strong> المنشأة، وهو الوحيد الذي يستطيع إدارة الأعضاء والأدوار والنسخ الاحتياطي. أنشئ حساب المالك باسم شخص مسؤول، لا باسم موظف قد يغادر.</div>
+<div class="box tip"><div class="bt">البحث الشامل</div>اضغط <span class='kbd'>⌘K</span> على macOS أو <span class='kbd'>Ctrl+K</span> على Windows في أي شاشة، ثم اكتب اسم عميل أو منتج أو رقم فاتورة — وانتقل إليه مباشرة بلا تنقّل في القوائم.</div>
+</section>
+<section class="chap">
+<header><div class="num">الفصل ٣</div><h2>التثبيت</h2><div class="sub">macOS و Windows</div></header>
+<p>تنزيل دفتر ٢ يعطيك ملفاً واحداً لكل نظام. لا تحتاج إلى تنصيب خدمات إضافية، ولا إلى حساب سحابي، ولا إلى اتصال إنترنت بعد التنزيل.</p>
+<h3>على macOS</h3>
+<ol class="steps"><li>افتح ملف <b>Daftar2-1.0.0-macOS-x64.zip</b> في مجلد التنزيلات.</li><li>اسحب <b>Daftar 2.app</b> إلى مجلد <b>التطبيقات</b> (Applications). لا تشغّله من داخل ملف الـ zip.</li><li>افتح التطبيق بنقرة مزدوجة.</li><li>إن ظهرت رسالة «لا يمكن فتح التطبيق لأنه من مطوّر غير معروف»، افتح <b>إعدادات النظام › الخصوصية والأمان</b> ثم اضغط <b>فتح على أي حال</b> أسفل الرسالة. تُسأل مرة واحدة فقط لكل جهاز.</li></ol>
+<h3>على Windows</h3>
+<p>لديك طريقتان، اختر إحداهما:</p>
+<table class="tight"><thead><tr><th>الطريقة</th><th>الخطوات</th><th>مناسبة لـ</th></tr></thead><tbody><tr><td>المُثبِّت</td><td>شغّل <b>Daftar2-Setup-x64.exe</b> واتبع المعالج. ينشئ اختصاراً في قائمة ابدأ وسطح المكتب.</td><td>الاستخدام اليومي على جهاز واحد.</td></tr><tr><td>النسخة المحمولة</td><td>فكّ ضغط <b>Daftar2-1.0.0-windows-x64.zip</b> في مجلد ثابت، ثم شغّل <b>Daftar 2.exe</b>.</td><td>التشغيل من فلاشة، أو دون صلاحية مدير.</td></tr></tbody></table>
+<h3>المتطلبات</h3>
+<table><thead><tr><th>البند</th><th>الحد الأدنى</th></tr></thead><tbody><tr><td>macOS</td><td>macOS 11 أو أحدث (معالج Intel أو Apple Silicon).</td></tr><tr><td>Windows</td><td>Windows 10 أو 11 بنسخة 64 بت.</td></tr><tr><td>الذاكرة</td><td>‏4 جيجابايت (يُفضّل 8).</td></tr><tr><td>المساحة</td><td>‏400 ميجابايت للتطبيق، وتكبر مع بياناتك ونسخك الاحتياطية.</td></tr><tr><td>الشاشة</td><td>‏1280 × 720 أو أكبر.</td></tr><tr><td>الإنترنت</td><td>مطلوب للتنزيل فقط.</td></tr></tbody></table>
+<div class="box warn"><div class="bt">لا تشغّل البرنامج من قرص شبكة</div>ضع مجلد البيانات على قرص داخلي. التشغيل من مجلد مشترك أو قرص شبكة قد يُبطئ الحفظ ويُعرّض قاعدة البيانات للتلف عند انقطاع الاتصال.</div>
+<div class="box tip"><div class="bt">Windows: أين بياناتي؟</div>في النسخة المحمولة تُحفظ البيانات في مجلد المستخدم (<code>%APPDATA%\Daftar 2</code>) لا بجانب البرنامج. هذا مقصود: تحديث البرنامج أو نقل مجلده لا يمسّ بياناتك. التفاصيل في الفصل ١٨.</div>
+</section>
+<section class="chap">
+<header><div class="num">الفصل ٤</div><h2>إنشاء حسابك وشركتك</h2><div class="sub">مساعد التسجيل في أربع خطوات</div></header>
+<p>أول تشغيل يعرض شاشة الدخول. اضغط <strong>«إنشاء حساب جديد»</strong> لتبدأ «مساعد التسجيل الذكي»، الذي يجمع حسابك وشركتك وإعداداتك المحاسبية في أربع خطوات متتابعة.</p>
+<figure class="fig"><img src="ar-assets/02-signup-ar.png" alt="الخطوة الأولى: اسمك واسم المستخدم. يتحقق المساعد من كل حقل قبل السماح بالمتابعة."><figcaption>الخطوة الأولى: اسمك واسم المستخدم. يتحقق المساعد من كل حقل قبل السماح بالمتابعة.</figcaption></figure>
+<h3>الخطوة ١ — الهوية</h3>
+<ul><li><strong>الاسم الكامل:</strong> كما تريد أن يظهر في سجلاتك وتقاريرك.</li><li><strong>اسم المستخدم:</strong> من ٣ إلى ٣٢ حرفاً، يبدأ بحرف، ويقبل الحروف والأرقام والنقطة والشرطة والشرطة السفلية. لا يمكن تغييره لاحقاً بسهولة — اختره بعناية.</li></ul>
+<h3>الخطوة ٢ — الشركة</h3>
+<ul><li><strong>اسم الشركة:</strong> الاسم التجاري الكامل كما يظهر في فواتيرك.</li><li><strong>الدولة / المنطقة:</strong> يحدّد العملة الافتراضية ونسبة الضريبة المقترحة.</li><li><strong>النشاط:</strong> تجزئة، خدمات، مقاولات… يضبط خطة الحسابات المقترحة.</li></ul>
+<h3>الخطوة ٣ — الإعدادات المقترحة</h3>
+<p>يعرض المساعد ما سيطبّقه على شركتك: خطة الحسابات، نسبة ضريبة القيمة المضافة، والعملة. راجعها، ثم تابع — تُحفظ هذه الإعدادات مع الشركة ويمكن تعديلها لاحقاً من الإعدادات.</p>
+<figure class="fig"><img src="ar-assets/05-signup-step3-plan.png" alt="الخطوة الثالثة: ملخّص الإعدادات المحاسبية التي ستُنشأ لشركتك قبل تأكيدها."><figcaption>الخطوة الثالثة: ملخّص الإعدادات المحاسبية التي ستُنشأ لشركتك قبل تأكيدها.</figcaption></figure>
+<h3>الخطوة ٤ — كلمة المرور</h3>
+<ul><li>كلمة مرور من ٨ أحرف على الأقل، تحتوي حرفاً ورقماً، مع تأكيدها في الحقل الثاني.</li><li>البريد الإلكتروني اختياري تماماً — لا يُطلب منك تفعيل، ولا يلزمك إنترنت.</li><li>موافقتك على الشروط مطلوبة مرة واحدة.</li></ul>
+<p>بعد الضغط على <strong>«إنشاء الحساب وتفعيله»</strong> يظهر حسابك جاهزاً، ويُدخلك التطبيق إلى لوحة التحكم.</p>
+<h3>رموز الاستعادة — أهم شاشة في الدليل</h3>
+<p>يعرض دفتر ٢ عشرة رموز استعادة مرة واحدة فقط عند إنشاء الحساب. هذه الرموز هي طريقك الوحيد للدخول إن فقدت كلمة المرور.</p>
+<ol class="steps"><li>اضغط <b>«نسخ الرموز»</b> لتضعها في ملف آمن، أو <b>«تنزيل ملف»</b> لتحفظها على جهازك.</li><li>احفظها في مكان لا يضيع: مدير كلمات مرور، أو ملف مشفّر، أو ورقة في خزانة.</li><li>ضع علامة على <b>«حفظت الرموز في مكان آمن»</b>، ثم اضغط <b>«الدخول إلى لوحة التحكم»</b>.</li></ol>
+<div class="box warn"><div class="bt">لن تُعرض هذه الرموز مرة أخرى</div>لا يمكن استرجاع الرموز بعد إغلاق هذه الشاشة، ولا يمكن لأي جهة إعادة فتح حسابك بدلاً عنك. كل رمز يُستخدم مرة واحدة فقط.</div>
+<div class="box note"><div class="bt">بياناتك في هذه المرحلة</div>لم يُرسَل أي بريد، ولم يُطلب أي مفتاح خدمة، ولم يتصل التطبيق بأي خدمة خارجية. لو راجعت سجل البريد الإلكتروني في الإدارة لوجدته فارغاً — وهذا هو السلوك الصحيح.</div>
+</section>
+<section class="chap">
+<header><div class="num">الفصل ٥</div><h2>الدخول والخروج واللغة</h2><div class="sub">الاستخدام اليومي للحساب</div></header>
+<h3>تسجيل الدخول</h3>
+<ol class="steps"><li>شغّل التطبيق. تظهر شاشة الدخول.</li><li>اكتب <b>اسم المستخدم</b> أو <b>بريدك الإلكتروني</b> في الحقل الأول.</li><li>اكتب كلمة المرور، ثم اضغط <b>«دخول»</b>.</li><li>فعّل <b>«تذكرني»</b> إن كان الجهاز جهازك الشخصي وحده.</li></ol>
+<p>إن رفض التطبيق كلمة المرور، تحقّق من لغة لوحة المفاتيح أولاً (حرف عربي مقابل حرف إنجليزي في كلمة المرور يسبب أغلب حالات الرفض).</p>
+<h3>نسيت كلمة المرور</h3>
+<ol class="steps"><li>اضغط <b>«نسيت كلمة المرور؟»</b> في شاشة الدخول.</li><li>اختر تبويب <b>«رمز الاستعادة»</b>.</li><li>اكتب اسم المستخدم، ثم أحد الرموز العشرة التي حفظتها، ثم كلمة المرور الجديدة.</li><li>بعد الحفظ تُستهلك الخانة وتبقى رموزك الأخرى صالحة، ويعرض التطبيق عددها المتبقي.</li></ol>
+<div class="box note"><div class="bt">تبويب «رابط بالبريد»</div>مخصّص للحسابات القديمة التي تربطها بخادم بريد مُعدّ. في التثبيت الجديد بدون إعداد بريد لا يصلك رابط — استخدم رموز الاستعادة.</div>
+<h3>تغيير اللغة والاتجاه</h3>
+<p>افتح زر حسابك أعلى القائمة الجانبية، ثم اختر <strong>«English»</strong> أو <strong>«العربية»</strong>. يتبدّل نص الواجهة واتجاهها (يمين‑يسار / يسار‑يمين) فوراً، ويُحفظ اختيارك في هذا الجهاز.</p>
+<h3>تسجيل الخروج</h3>
+<p>من نفس القائمة: <strong>«تسجيل الخروج»</strong>. يُنهي الجلسة ويعيدك إلى شاشة الدخول دون أن يمسّ بياناتك.</p>
+<h3>الشركات</h3>
+<p>إن كان لديك أكثر من شركة، تعرض قائمة حسابك قائمة شركاتك. اختيار شركة يجعل كل الشاشات والتقارير تعمل في نطاقها، دون خلط بين أرقام شركتين.</p>
+</section>
+<section class="chap">
+<header><div class="num">الفصل ٦</div><h2>لوحة التحكم</h2><div class="sub">صورة أسبوعك في شاشة واحدة</div></header>
+<p>أول ما تراه بعد الدخول. أربع بطاقات في الأعلى، رسم بياني في الوسط، وجدول أحدث فواتيرك في الأسفل.</p>
+<figure class="fig"><img src="ar-assets/08-dashboard-ar.png" alt="لوحة التحكم بالعربية: بطاقات الأداء، منحنى آخر ستة أشهر، وأحدث الفواتير."><figcaption>لوحة التحكم بالعربية: بطاقات الأداء، منحنى آخر ستة أشهر، وأحدث الفواتير.</figcaption></figure>
+<table class="tight"><thead><tr><th>البطاقة</th><th>ما تعرضه</th><th>قرار يساعدك عليه</th></tr></thead><tbody><tr><td>إجمالي المبيعات</td><td>قيمة ما بعته في الفترة المعروضة.</td><td>هل الشهر أفضل من سابقه؟</td></tr><tr><td>المبالغ المحصلة</td><td>ما دخل فعلاً إلى صندوقك.</td><td>هل تحصيلك يسير مع بيعك؟</td></tr><tr><td>المبالغ المستحقة</td><td>ما لم يُدفع بعد من فواتيرك.</td><td>من يجب أن تتصل به اليوم؟</td></tr><tr><td>المشتريات</td><td>قيمة أوامر الشراء.</td><td>هل تكلفتك تتقدّم بشكل منطقي؟</td></tr></tbody></table>
+<ul><li><strong>الرسم البياني:</strong> حركة مبيعاتك على ستة أشهر، لتقرأ الاتجاه لا الرقم المفرد.</li><li><strong>جدول أحدث الفواتير:</strong> الرقم، العميل، الإجمالي، الحالة، والتاريخ. اضغط <b>«عرض الكل»</b> للانتقال إلى قائمة الفواتير الكاملة.</li></ul>
+<div class="box note"><div class="bt">من أين تأتي هذه الأرقام؟</div>من نفس محرّك التقارير المعتمد. لو أخذت «إجمالي المبيعات» من لوحة التحكم وقارنته بتقرير ملخّص المبيعات لنفس الفترة، وجدت الرقم نفسه. أي اختلاف يعني أن الفترتين مختلفتان، لا أن الأرقام خطأ.</div>
+<div class="box tip"><div class="bt">ابدأ يومك من هنا</div>دقيقة واحدة في لوحة التحكم تخبرك بأمرين: هل هناك مبالغ مستحقة تحتاج متابعة، وهل مبيعاتك في اتجاهها الطبيعي. الباقي تفصيل.</div>
+</section>
+<section class="chap">
+<header><div class="num">الفصل ٧</div><h2>العملاء والموردون</h2><div class="sub">من تبيع له ومن تشتري منه</div></header>
+<p>شاشتان متشابهتان: العملاء لمن تبيع له، والموردون لمن تشتري منه. كل سجل يحمل رصيده الخاص، ويظهر في التقارير تحت اسمه.</p>
+<h3>إضافة عميل</h3>
+<ol class="steps"><li>افتح <b>العملاء والموردون › العملاء</b>.</li><li>اضغط <b>«جديد»</b>.</li><li>املأ الاسم (إلزامي)، والجوال، والبريد، والمدينة، ثم اضغط <b>«حفظ»</b>.</li><li>يبقى الرصيد صفراً حتى تُصدر له أول فاتورة أو سند قبض.</li></ol>
+<h3>حقول العميل</h3>
+<table class="tight"><thead><tr><th>الحقل</th><th>الوصف</th></tr></thead><tbody><tr><td>اسم العميل</td><td>إلزامي، ويظهر في الفواتير والتقارير.</td></tr><tr><td>رقم الجوال</td><td>للتواصل السريع وللبحث.</td></tr><tr><td>البريد الإلكتروني</td><td>اختياري، ولا يُستخدم للإرسال إلا إن أعددت البريد.</td></tr><tr><td>المدينة</td><td>يُختار من قائمة المدن، ويفيد في تقارير المناطق.</td></tr><tr><td>الرصيد</td><td>يُحدَّث تلقائياً من الفواتير وسندات القبض — لا تكتب فيه يدوياً.</td></tr><tr><td>الحالة</td><td>نشط أو متوقف. المتوقف يبقى في السجلات لكنه لا يُقترح في الفواتير الجديدة.</td></tr></tbody></table>
+<h3>قائمة العملاء</h3>
+<ul><li><strong>بحث:</strong> بالاسم أو الجوال أو البريد.</li><li><strong>تصفية:</strong> بالحالة (نشط / متوقف).</li><li><strong>ترتيب:</strong> اضغط رأس أي عمود للترتيب تصاعدياً أو تنازلياً.</li><li><strong>تصدير:</strong> زر <b>«تصدير الملف»</b> ينزّل ما تراه في الجدول كملف CSV يفتح في Excel.</li><li><strong>إجراءات الصف:</strong> عرض، تعديل، وحذف — والحذف لا يمسّ الفواتير المرتبطة إن وُجدت.</li></ul>
+<div class="box tip"><div class="bt">المدينة أولاً</div>أدخل المدن التي تعمل فيها فعلياً ثم استخدم تصفية المدينة — ستحصل على صورة مبيعاتك الجغرافية دون أي إعداد إضافي.</div>
+</section>
+<section class="chap">
+<header><div class="num">الفصل ٨</div><h2>المنتجات والمخزون</h2><div class="sub">ما تبيعه، وكم لديك منه</div></header>
+<p>ست شاشات تعمل معاً: المنتجات (ما تبيعه)، تصنيفات المنتجات (كيف ترتّبه)، المستودعات (أين تحفظه)، الجرد (كم لديك فعلاً)، التحويل بين المستودعات (كيف تنقله)، وحدات القياس (كيف تقيسه).</p>
+<h3>إضافة منتج</h3>
+<ol class="steps"><li>افتح <b>المنتجات والمخزون › المنتجات</b> ثم <b>«جديد»</b>.</li><li>اكتب اسم المنتج، واختر التصنيف ووحدة القياس.</li><li>أدخل سعر البيع (وسعر الشراء إن أردت حساب هامش الربح).</li><li>حدّد الرصيد الافتتاحي والمستودع الذي يبدأ فيه.</li><li>اضغط <b>«حفظ»</b> — يصبح المنتج جاهزاً للظهور في الفواتير.</li></ol>
+<h3>كيف يتحرك المخزون</h3>
+<table><thead><tr><th>العملية</th><th>أثرها على الكمية</th></tr></thead><tbody><tr><td>فاتورة مبيعات</td><td>تنقص الكمية من المستودع المختار.</td></tr><tr><td>مرتجع مبيعات</td><td>تزيد الكمية مرة أخرى.</td></tr><tr><td>فاتورة مشتريات</td><td>تزيد الكمية.</td></tr><tr><td>مرتجع مشتريات</td><td>تنقص الكمية.</td></tr><tr><td>جرد</td><td>يثبّت الكمية الفعلية التي عدّدتها ويكشف الفرق.</td></tr><tr><td>تحويل مخزون</td><td>ينقل الكمية بين مستودعين دون تغيير الإجمالي.</td></tr></tbody></table>
+<div class="box warn"><div class="bt">الجرد لا يُلغي التاريخ</div>الجرد يثبّت الرصيد في تاريخه، لكنه لا يحذف الفواتير السابقة. إن ظهر فرق، راجع حركة الصنف في نفس الفترة قبل أن تعتمده.</div>
+<p>كل صنف له صفحة عرض تُظهر بياناته وحركته، وصفحة تعديل، وصفحة إنشاء. وفي القوائم يمكنك البحث بالاسم أو الرمز، والتصدير إلى CSV.</p>
+</section>
+<section class="chap">
+<header><div class="num">الفصل ٩</div><h2>المبيعات</h2><div class="sub">من العرض إلى التحصيل</div></header>
+<p>دورة البيع في دفتر ٢: عرض سعر ← فاتورة ← (الدفع) ← سند قبض. ويمكنك البيع مباشرة من نقطة البيع إن كان عملك تجزئة.</p>
+<h3>إصدار فاتورة</h3>
+<ol class="steps"><li>افتح <b>المبيعات › فواتير المبيعات</b> ثم <b>«جديد»</b>.</li><li>اختر <b>العميل</b> (أو أضفه من نفس الشاشة).</li><li>أضف السطور: المنتج، الكمية، السعر. يحسب التطبيق الإجمالي والضريبة تلقائياً.</li><li>راجع الإجمالي والضريبة، ثم اضغط <b>«حفظ»</b>.</li><li>من صفحة الفاتورة يمكنك <b>عرضها</b> أو <b>تعديلها</b> أو تسجيل دفعة عليها.</li></ol>
+<h3>حالة الفاتورة</h3>
+<table class="tight"><thead><tr><th>الحالة</th><th>المعنى</th><th>ما تفعله</th></tr></thead><tbody><tr><td>مدفوعة</td><td>سُدّد كامل المبلغ.</td><td>لا شيء — أُقفلت.</td></tr><tr><td>مدفوعة جزئيا</td><td>سُدّد جزء من المبلغ.</td><td>تابع المتبقي في تقرير أعمار الذمم.</td></tr><tr><td>غير مدفوعة</td><td>لم يُسدد شيء بعد.</td><td>أرسل تذكيراً أو سجّل سند قبض.</td></tr><tr><td>مسودة</td><td>لم تُعتمد بعد.</td><td>راجعها ثم اعتمدها.</td></tr><tr><td>ملغاة</td><td>أُلغيت ولا تُحتسب.</td><td>أصدر فاتورة جديدة إن لزم.</td></tr></tbody></table>
+<h3>بقية شاشات المبيعات</h3>
+<dl class="plain"><dt>عروض الأسعار</dt><dd>عرض مبدئي للعميل بسعر وصلاحية. عند القبول تُحوّل إلى فاتورة.</dd><dt>قوائم الأسعار</dt><dd>أسعار خاصة لمجموعة عملاء أو فترة موسمية.</dd><dt>مرتجعات المبيعات</dt><dd>إرجاع صنف أو فاتورة كاملة، مع إعادة الكمية إلى المخزون.</dd><dt>نقاط البيع</dt><dd>أجهزة نقاط البيع المرتبطة بمستودعاتك، وهي تُستخدم للبيع السريع.</dd><dt>الورديات</dt><dd>فتح وإغلاق وردية الكاشير ومطابقة النقدية في نهايتها.</dd></dl>
+<div class="box tip"><div class="bt">الترقيم تلقائي</div>لا تكتب رقم الفاتورة يدوياً؛ يُولّده التطبيق وفق إعداد <b>ترقيم المستندات</b> في الإعدادات. تعديل البادئة أو التسلسل يتم من هناك، لا من الفاتورة.</div>
+</section>
+<section class="chap">
+<header><div class="num">الفصل ١٠</div><h2>المشتريات</h2><div class="sub">ما تشتريه، وما عليك منه</div></header>
+<p>شاشتان: أوامر الشراء (ما طلبته) وفواتير المشتريات (ما وصل، وترتّب عليه التزام).</p>
+<h3>دورة الشراء</h3>
+<ol class="steps"><li>أنشئ <b>أمر شراء</b> للمورد بالمواد المطلوبة.</li><li>عند وصول البضاعة، أنشئ <b>فاتورة مشتريات</b> بنفس الأصناف — تزيد المخزون ويظهر الالتزام في حساب المورد.</li><li>سجّل السداد عبر سند قبض أو دفعة على الفاتورة.</li></ol>
+<table><thead><tr><th>الشاشة</th><th>أثرها</th></tr></thead><tbody><tr><td>أوامر الشراء</td><td>التزام مبدئي؛ لا تُحرّك المخزون ولا الحسابات.</td></tr><tr><td>فواتير المشتريات</td><td>تزيد المخزون وتُنشئ الالتزام تجاه المورد.</td></tr></tbody></table>
+<div class="box note"><div class="bt">الرصيد في مكان واحد</div>لا تُدخل رصيد المورد يدوياً في بطاقته. كل ما عليك له ينتج من فواتيرك ومرتجعاتك وسنداتك — وهذا ما يجعل تقرير «أعمار ذمم الموردين» صحيحاً.</div>
+</section>
+<section class="chap">
+<header><div class="num">الفصل ١١</div><h2>المحاسبة</h2><div class="sub">دليل الحسابات والقيود</div></header>
+<p>هذا القسم يخاطب من يفهم القيود؛ وإن كنت لا تحتاجها، يمكنك إدارة عملك من الفواتير والتقارير وحدها، وستُبنى القيود عنك.</p>
+<dl class="plain"><dt>دليل الحسابات</dt><dd>شجرة حساباتك: أصول، خصوم، إيرادات، مصروفات. منها تُبنى كل التقارير المالية.</dd><dt>قيود اليومية</dt><dd>قيد يدوي متوازن (مدين = دائن) لأي عملية لا تُغطيها شاشة جاهزة.</dd><dt>القيود المحاسبية</dt><dd>القيود الناتجة عن العمليات اليومية، مجمّعة للمراجعة.</dd><dt>سندات القبض</dt><dd>تحصيل من عميل، يُخفض رصيده ويزيد صندوقك.</dd></dl>
+<h3>قيد يومية صحيح</h3>
+<ol class="steps"><li>افتح <b>المحاسبة › قيود اليومية</b> ثم <b>«جديد»</b>.</li><li>اختر التاريخ والبيان.</li><li>أضف سطرين على الأقل: حساب مدين بمبلغ، وحساب دائن بنفس المبلغ.</li><li>تحقق أن مجموع المدين يساوي مجموع الدائن قبل الحفظ.</li></ol>
+<div class="box warn"><div class="bt">قيد غير متوازن = تقرير خاطئ</div>دفتر ٢ يرفض حفظ قيد غير متوازن، لكنه لا يعرف نيّتك. راجع الحساب قبل المبلغ: قيد متوازن على الحساب الخطأ يُفسد ميزانيتك بأرقام تبدو صحيحة.</div>
+</section>
+<section class="chap">
+<header><div class="num">الفصل ١٢</div><h2>الموارد البشرية</h2><div class="sub">الموظفون ورواتبهم</div></header>
+<p>ست شاشات تغطي دورة الموظف: الموظفون، الحضور، الإجازات، الرواتب، العطلات، والإعلانات.</p>
+<dl class="plain"><dt>الموظفون</dt><dd>بيانات الموظف وراتبه وتعيينه.</dd><dt>الحضور</dt><dd>تسجيل الحضور والانصراف يوماً بيوم.</dd><dt>الإجازات</dt><dd>طلبات الإجازة ورصيدها واعتمادها.</dd><dt>الرواتب</dt><dd>مسيّر الرواتب الشهري وخصوماته.</dd><dt>العطلات</dt><dd>الأيام التي لا يُحتسب فيها العمل.</dd><dt>الإعلانات</dt><dd>تعميم داخلي لجميع الموظفين.</dd></dl>
+<div class="box tip"><div class="bt">ابدأ بالعطلات</div>قبل أول مسيّر رواتب، أدخل العطلات الرسمية لسنتك. الحضور والرواتب يحسبان على أساسها، وإدخالها لاحقاً يكلّفك إعادة احتساب.</div>
+</section>
+<section class="chap">
+<header><div class="num">الفصل ١٣</div><h2>المدفوعات</h2><div class="sub">المحفظة والروابط والتسويات</div></header>
+<dl class="plain"><dt>المحفظة</dt><dd>أرصدة حساباتك المالية وما دخل وخرج منها.</dd><dt>روابط الدفع</dt><dd>روابط لمشاركتها مع عميل لسداد فاتورة.</dd><dt>سجل العمليات</dt><dd>كل حركة مالية بترتيبها الزمني.</dd><dt>التسويات</dt><dd>مطابقة ما لديك فعلاً مع ما هو مسجّل.</dd></dl>
+<p>وتُدار <strong>طرق الدفع</strong> نفسها من الإعدادات: نقداً، تحويل بنكي، شبكة، وغيرها — وهي ما تختاره عند تسجيل أي دفعة.</p>
+<div class="box note"><div class="bt">ما لا يحتاجه دفتر ٢</div>المدفوعات تعمل داخل برنامجك دون بوابة دفع خارجية. لا تحتاج حساباً بنكياً مرتبطاً ولا مفتاح خدمة لمجرد تسجيل ما قبضته.</div>
+</section>
+<section class="chap">
+<header><div class="num">الفصل ١٤</div><h2>التقارير</h2><div class="sub">الأرقام التي تُقرّر بها</div></header>
+<p>شاشة واحدة تجمع عشرة تقارير، كلها تُقرأ من نفس المحرّك المحاسبي الذي تُقرأ منه فواتيرك.</p>
+<table><thead><tr><th>التقرير</th><th>يجيب عن سؤال</th></tr></thead><tbody><tr><td>ميزان المراجعة</td><td>هل مجموع المدين يساوي مجموع الدائن في حساباتي؟</td></tr><tr><td>الميزانية العمومية</td><td>ما أصولي وما خصومي وحق ملكيتي في تاريخ معيّن؟</td></tr><tr><td>قائمة الدخل</td><td>هل ربحت أو خسرت في هذه الفترة؟</td></tr><tr><td>دفتر الأستاذ العام</td><td>ما حركة حساب معيّن سطراً بسطر؟</td></tr><tr><td>إقرار ضريبة القيمة المضافة</td><td>كم ضريبة عليّ لهذه الفترة؟</td></tr><tr><td>أعمار ذمم العملاء</td><td>من تأخر سداده، وكم؟</td></tr><tr><td>أعمار ذمم الموردين</td><td>من عليّ له، وكم؟</td></tr><tr><td>كشف حساب عميل</td><td>ما كل ما بيني وبين هذا العميل؟</td></tr><tr><td>المخزون المتاح</td><td>ما الكميات والقيم التي لديّ الآن؟</td></tr><tr><td>ملخص المبيعات</td><td>كم بعت، بأي حجم، وفي أي فترة؟</td></tr></tbody></table>
+<h3>تشغيل تقرير</h3>
+<ol class="steps"><li>افتح <b>التقارير</b> واختر التقرير.</li><li>اضبط الفلاتر: <b>الشركة</b>، و<b>من تاريخ</b>، و<b>إلى تاريخ</b>، أو <b>كما في</b> للتقارير اللحظية، و<b>العميل</b> حيث يلزم.</li><li>اضغط <b>«تشغيل»</b>، ثم <b>«تصدير الملف»</b> لتحصل على CSV يفتح في Excel.</li></ol>
+<p>من التقارير التي تُظهر حسابات، يمكنك النزول من الرقم إلى تفصيله: من ميزان المراجعة إلى دفتر الأستاذ إلى حركة الحساب — دون أن تفقد الفلاتر التي ضبطتها.</p>
+<div class="box tip"><div class="bt">قارن مثل بمثل</div>أكثر خطأ شائع في قراءة التقارير هو مقارنة فترة بفترة مختلفة. ثبّت «من/إلى» أولاً، ثم قارن.</div>
+</section>
+<section class="chap">
+<header><div class="num">الفصل ١٥</div><h2>الإعدادات</h2><div class="sub">حسابك وبيانات شركتك</div></header>
+<h3>إعدادات حسابك</h3>
+<p>تُفتح من زر حسابك أو من <strong>الإعدادات</strong>، وتحتوي تسعة أقسام:</p>
+<table><thead><tr><th>القسم</th><th>ما تعدّله فيه</th></tr></thead><tbody><tr><td>المستخدم</td><td>اسمك وبياناتك الأساسية.</td></tr><tr><td>الأمان</td><td>كلمة المرور وإعدادات الحماية.</td></tr><tr><td>المنشأة</td><td>اسم الشركة، العملة، معرّف المنشأة، ولغة الواجهة.</td></tr><tr><td>البريد</td><td>إعداد خادم البريد إن أردت إرسال رسائل من التطبيق.</td></tr><tr><td>الجلسات</td><td>الأجهزة/الجلسات المفتوحة وإغلاقها.</td></tr><tr><td>التفضيلات</td><td>خيارات العرض والتنبيهات.</td></tr><tr><td>المظهر</td><td>الوضع الفاتح/الداكن والألوان.</td></tr><tr><td>البيانات</td><td>تصدير بيانات حسابك.</td></tr><tr><td>إيقاف الحساب</td><td>تعطيل الحساب — إجراء لا رجعة فيه بسهولة.</td></tr></tbody></table>
+<div class="box tip"><div class="bt">اللغة من مكانين</div>تبديل اللغة متاح من قائمة حسابك (سريع) ومن قسم <b>المنشأة</b> (دائم). الاثنان يفعلان الشيء نفسه.</div>
+<h3>إعدادات العمل</h3>
+<p>أما إعدادات المنشأة نفسها فتجمعها مجموعة <strong>الإعدادات</strong> في القائمة الجانبية:</p>
+<dl class="plain"><dt>الفروع</dt><dd>فروع شركتك، وتُستخدم لتصنيف الفواتير والمخزون بحسب الفرع.</dd><dt>الضرائب</dt><dd>أنواع الضريبة ونسبها (ضريبة القيمة المضافة 15% افتراضياً للمملكة).</dd><dt>طرق الدفع</dt><dd>نقد، تحويل، شبكة، وأي طريقة تستخدمها.</dd><dt>ترقيم المستندات</dt><dd>بادئة وتسلسل أرقام الفواتير والسندات.</dd><dt>الأدوار والصلاحيات</dt><dd>من يرى ماذا — تُدار بالتفصيل في فصل الإدارة.</dd><dt>أنواع المستخدمين</dt><dd>تصنيفات إضافية للصلاحيات إن احتجتها.</dd></dl>
+<div class="box warn"><div class="bt">تغيير النسبة الضريبية لا يُعيد حساب الماضي</div>تعديل نسبة الضريبة يسري على المستندات الجديدة وحدها. الفواتير السابقة تحتفظ بالنسبة التي صدرت بها — وهذا هو الصحيح محاسبياً.</div>
+</section>
+<section class="chap">
+<header><div class="num">الفصل ١٦</div><h2>الإدارة والفريق</h2><div class="sub">من يستطيع فعل ماذا</div></header>
+<p>شاشة <strong>الإدارة</strong> متاحة للمالك، وتُدير فريقك وصلاحياته وسجل ما حدث في النظام.</p>
+<h3>الأدوار</h3>
+<table><thead><tr><th>الدور</th><th>ما يستطيعه</th></tr></thead><tbody><tr><td>مالك</td><td>كل شيء، بما فيه الأعضاء والأدوار والنسخ الاحتياطي وإيقاف الحساب.</td></tr><tr><td>مدير</td><td>كل العمليات اليومية والتقارير، دون تغيير بيانات الحساب الأساسية.</td></tr><tr><td>محاسب</td><td>القوائم المالية والقيود والتحصيل والمصروفات.</td></tr><tr><td>كاشير</td><td>البيع من نقطة البيع ووردياته فقط.</td></tr><tr><td>مطّلع</td><td>قراءة الشاشات والتقارير دون تعديل.</td></tr></tbody></table>
+<h3>أقسام الإدارة</h3>
+<dl class="plain"><dt>نظرة عامة</dt><dd>عدّادات الفريق: المالكون، المديرون، الدعوات المعلّقة، الجلسات النشطة، أحداث آخر ٢٤ ساعة، والبريد في الانتظار.</dd><dt>الأعضاء</dt><dd>إضافة أعضاء وتحديد أدوارهم وتعطيلهم.</dd><dt>الدعوات</dt><dd>دعوات لم تكتمل بعد — إعادة إرسالها أو إلغاؤها.</dd><dt>الجلسات</dt><dd>من هو داخل النظام الآن، وبأي جهاز.</dd><dt>سجل التدقيق</dt><dd>من فعل ماذا ومتى: الدخول، الوصول، الإنشاء، التعديل، والحذف.</dd></dl>
+<div class="box tip"><div class="bt">سجل التدقيق صديقك</div>إن تغيّر رقم لم تتوقعه، فسجل التدقيق يخبرك من عدّله ومتى. راجعه قبل أن تفترض وجود خطأ في البرنامج.</div>
+</section>
+<section class="chap">
+<header><div class="num">الفصل ١٧</div><h2>النسخ الاحتياطي والاستعادة</h2><div class="sub">احمِ عملك في دقيقة</div></header>
+<p>النسخة الاحتياطية في دفتر ٢ ملف واحد يحتوي <strong>كل شيء</strong>: بياناتك وشؤونك وشركاتك. تُنشأ بضغطة، وتُستعاد بضغطة.</p>
+<h3>إنشاء نسخة الآن</h3>
+<ol class="steps"><li>افتح <b>الإعدادات › النسخ الاحتياطي</b>.</li><li>اضغط <b>«نسخة الآن»</b>.</li><li>انتظر ظهورها في الجدول بحالة <b>سليمة</b>.</li><li>اضغط <b>«تنزيل»</b> لتحتفظ بنسخة خارج جهازك (فلاشة أو قرص خارجي).</li></ol>
+<h3>جدول النسخ</h3>
+<table><thead><tr><th>العمود</th><th>ما يعنيه</th></tr></thead><tbody><tr><td>النسخة</td><td>اسم الملف وتاريخ إنشائه.</td></tr><tr><td>التاريخ</td><td>متى أُنشئت النسخة.</td></tr><tr><td>الحجم</td><td>حجمها على القرص.</td></tr><tr><td>الحالة</td><td>سليمة، أو تالفة إن فشل التحقق.</td></tr><tr><td>الإجراءات</td><td>التحقق، التنزيل، الاستعادة، الحذف.</td></tr></tbody></table>
+<h3>الاستعادة</h3>
+<ol class="steps"><li>من نفس الجدول، اختر النسخة واضغط <b>«استعادة»</b>.</li><li>اكتب كلمة <b>RESTORE</b> كما هي للتأكيد، وأدخل كلمة مرورك.</li><li>أكّد العملية. يحفظ التطبيق نسخة أمان للحالة الحالية أولاً، ثم يستعيد.</li><li>سجّل الدخول مرة أخرى بعد انتهاء الاستعادة.</li></ol>
+<div class="box warn"><div class="bt">الاستعادة تستبدل كل شيء</div>تعود كل البيانات إلى لحظة النسخة. أي إدخال حدث بعدها يضيع — لذلك تُنشأ نسخة أمان تلقائياً قبل التنفيذ، ويمكنك الرجوع إليها.</div>
+<h3>الجدولة التلقائية</h3>
+<ul><li>شغّل النسخ التلقائي وحدّد كل كم ساعة يعمل.</li><li><strong>عدد النسخ المحفوظة:</strong> الأقدم يُحذف عند تجاوز العدد.</li><li>الجدولة متاحة للمالك فقط.</li><li>تظهر النسخ التلقائية في نفس الجدول — راجعها دورياً ولا تفترض أنها تعمل.</li></ul>
+<div class="box tip"><div class="bt">قاعدة ٣-٢-١</div>ثلاث نسخ، على وسيطين مختلفين، واحدة خارج الجهاز. النسخة على نفس القرص فقط لا تحميك من تلف القرص أو سرقة الجهاز.</div>
+</section>
+<section class="chap">
+<header><div class="num">الفصل ١٨</div><h2>أين تُحفظ بياناتك</h2><div class="sub">الملفات، والنقل، والترقية</div></header>
+<p>كل بياناتك في ملف قاعدة بيانات واحد تُديره قاعدة SQLite داخل مجلد بيانات التطبيق. لا خدمة سحابية، ولا حساب خارجي، ولا مزامنة صامتة.</p>
+<table><thead><tr><th>النظام</th><th>مجلد البيانات</th></tr></thead><tbody><tr><td>macOS</td><td><code>~/Library/Application Support/Daftar 2/</code></td></tr><tr><td>Windows</td><td><code>%APPDATA%\Daftar 2\</code></td></tr></tbody></table>
+<p>داخل المجلد: <code>data/daftar2.sqlite</code> (قاعدة البيانات)، و<code>data/backups/</code> (النسخ الاحتياطية)، و<code>logs/</code> (سجلات التشغيل).</p>
+<h3>النقل إلى جهاز آخر</h3>
+<ol class="steps"><li>على الجهاز القديم: أنشئ نسخة احتياطية، ثم اضغط <b>«تنزيل»</b>.</li><li>ثبّت دفتر ٢ على الجهاز الجديد وشغّله مرة واحدة ثم أغلقه.</li><li>افتح التطبيق على الجديد وسجّل الدخول، ثم <b>الإعدادات › النسخ الاحتياطي › استعادة</b> واستعد النسخة المنزّلة.</li><li>تحقّق من لوحة التحكم: الأرقام يجب أن تطابق ما كان على الجهاز القديم.</li></ol>
+<div class="box note"><div class="bt">عن الترقية</div>قبل كل ترقية تلقائية لقاعدة البيانات، يُنشئ التطبيق نسخة باسم يبدأ بـ <code>pre-migration</code> في مجلد النسخ. احتفظ بها حتى تتأكد أن كل شيء يعمل بعد الترقية.</div>
+<div class="box warn"><div class="bt">لا تنسخ القاعدة أثناء تشغيل التطبيق</div>النسخ اليدوي لملف <code>daftar2.sqlite</code> والتطبيق يعمل قد يعطيك ملفاً غير مكتمل. استخدم زر النسخ داخل التطبيق — فهو ينسخ بأمان.</div>
+</section>
+<section class="chap">
+<header><div class="num">الفصل ١٩</div><h2>حل المشكلات</h2><div class="sub">أشهر ما يعترضك، وحلّه</div></header>
+<table class="tight"><thead><tr><th>ما تراه</th><th>السبب المرجّح</th><th>ما تفعله</th></tr></thead><tbody><tr><td>«اسم المستخدم أو كلمة المرور غير صحيحة»</td><td>خطأ في الكتابة، أو لغة لوحة مفاتيح مختلفة.</td><td>أعد الكتابة بعد التحقق من اللغة. عند تكرار الرفض استخدم رمز استعادة.</td></tr><tr><td>«اسم المستخدم مستخدم بالفعل»</td><td>الاسم محجوز لحساب سابق.</td><td>اختر اسماً آخر، أو سجّل الدخول بالحساب القديم.</td></tr><tr><td>شاشة بيضاء أو نافذة فارغة</td><td>لم يكتمل تحميل الواجهة.</td><td>أغلق التطبيق وأعد فتحه. إن تكرّر، أعد تثبيت نفس النسخة.</td></tr><tr><td>التطبيق لا يفتح على macOS</td><td>حجب النظام للتطبيق غير الموقّع.</td><td>إعدادات النظام › الخصوصية والأمان › «فتح على أي حال».</td></tr><tr><td>لا تظهر بياناتي بعد الاستعادة</td><td>الاستعادة لم تكتمل، أو سجّلت الدخول قبل انتهائها.</td><td>انتظر انتهاء العملية، ثم سجّل الخروج والدخول.</td></tr><tr><td>«تعذّر الوصول إلى الخادم»</td><td>توقّف الجزء الداخلي من التطبيق.</td><td>أغلق التطبيق بالكامل (⌘Q) وأعد فتحه.</td></tr><tr><td>التصدير لا يفتح في Excel</td><td>فاصل الأعمدة أو الترميز.</td><td>افتح الملف من داخل Excel عبر «فتح» واختر الترميز UTF-8.</td></tr><tr><td>نسخة بحالة «تالفة»</td><td>فشل التحقق من سلامة الملف.</td><td>استخدم نسخة أخرى. لا تحذف النسخة التالفة قبل أخذ نسخة سليمة.</td></tr></tbody></table>
+<h3>قبل أن تتصل بالدعم</h3>
+<ul class="check"><li>أعد تشغيل التطبيق مرة واحدة.</li><li>تأكد من رقم الإصدار (الفصل ٢٠).</li><li>احتفظ بنسخة احتياطية حديثة.</li><li>اكتب ما فعلته بالترتيب وما ظهر لك حرفياً.</li></ul>
+<div class="box note"><div class="bt">البحث في سجلات التشغيل</div>ملف <code>logs/backend.log</code> داخل مجلد البيانات يسجّل تشغيل المحرّك الداخلي. وجود سطر <code>database reachable</code> يعني أن قاعدة البيانات سليمة ويُقرأ منها — وهذا أول ما يُفحص عند أي خلل.</div>
+</section>
+<section class="chap">
+<header><div class="num">الفصل ٢٠</div><h2>معلومات الإصدار</h2><div class="sub">ما بين يديك الآن</div></header>
+<dl class="plain"><dt>الإصدار</dt><dd>1.0.0</dd><dt>تاريخ البناء</dt><dd>ديسمبر 2026</dd><dt>مصدر البناء</dt><dd>d0bf328</dd><dt>الأنظمة</dt><dd>macOS x64 · Windows x64</dd><dt>اللغات</dt><dd>العربية والإنجليزية</dd></dl>
+<p>يحمل كل ملف توزيع بصمة رقمية (SHA‑256) تتيح التحقق من أنه لم يتغيّر بعد البناء. البصمات مسجّلة في ملف الإصدار المرفق مع النسخة المعتمدة.</p>
+<div class="box note"><div class="bt">نطاق هذا الدليل</div>يغطي هذا الدليل الوظائف الموجودة في الإصدار 1.0.0 فقط. أي شاشة أو خيار تراه ولا تجده هنا قد يكون من إصدار أحدث — تحقّق من رقم إصدارك أولاً.</div>
+</section>
+<section class="chap">
+<header><div class="num">ملحق أ</div><h2>ملحق: الشاشات وحقولها</h2><div class="sub">مرجع سريع لكل شاشة وما فيها</div></header>
+<p>يحتوي الإصدار 1.0.0 على 36 شاشة عمل منظّمة في تسع مجموعات. هذا الملحق يسردها مع أهم حقولها كما تظهر في شاشة الإنشاء.</p>
+<div class="apx">
+<h3>المبيعات</h3>
+<table class="tight"><thead><tr><th>الشاشة</th><th>الحقول الأساسية في شاشة الإنشاء</th></tr></thead><tbody>
+<tr><td><strong>فواتير المبيعات</strong> <span class="small">&mdash; إصدار ومتابعة فواتير البيع الضريبية للعملاء.</span></td><td>رقم الفاتورة، التاريخ، تاريخ الاستحقاق، الإجمالي، العميل، ضريبة القيمة المضافة</td></tr>
+<tr><td><strong>نقاط البيع</strong> <span class="small">&mdash; أجهزة نقاط البيع المرتبطة بالمستودعات.</span></td><td>اسم الجهاز، تاريخ الربط، المستودع، الفرع</td></tr>
+<tr><td><strong>قوائم الأسعار</strong> <span class="small">&mdash; قوائم أسعار جاهزة تُطبق على العملاء أو على المنتجات.</span></td><td>رقم القائمة، اسم القائمة، قيمة القائمة، تاريخ الإنشاء، عدد المنتجات</td></tr>
+<tr><td><strong>عروض الأسعار</strong> <span class="small">&mdash; عروض أسعار للعملاء قابلة للتحويل إلى فاتورة.</span></td><td>رقم العرض، التاريخ، تاريخ الانتهاء، الإجمالي، العميل</td></tr>
+<tr><td><strong>مرتجعات المبيعات</strong> <span class="small">&mdash; إشعارات دائنة تُصدرها للعميل عند إرجاع بضاعة.</span></td><td>رقم المرتجع، التاريخ، القيمة، العميل، السبب</td></tr>
+<tr><td><strong>الورديات</strong> <span class="small">&mdash; ورديات الكاشير ومبالغ الإغلاق.</span></td><td>رقم الوردية، التاريخ، الرصيد الافتتاحي، رصيد الإغلاق، الكاشير</td></tr>
+</tbody></table>
+<h3>المشتريات</h3>
+<table class="tight"><thead><tr><th>الشاشة</th><th>الحقول الأساسية في شاشة الإنشاء</th></tr></thead><tbody>
+<tr><td><strong>أوامر الشراء</strong> <span class="small">&mdash; طلبات شراء تُرسل للمورد قبل الاستلام.</span></td><td>رقم الأمر، التاريخ، القيمة، المورد</td></tr>
+<tr><td><strong>فواتير المشتريات</strong> <span class="small">&mdash; فواتير الموردين المسجلة على المنشأة.</span></td><td>رقم الفاتورة، التاريخ، تاريخ الاستحقاق، الإجمالي، المورد</td></tr>
+</tbody></table>
+<h3>المنتجات والمخزون</h3>
+<table class="tight"><thead><tr><th>الشاشة</th><th>الحقول الأساسية في شاشة الإنشاء</th></tr></thead><tbody>
+<tr><td><strong>الجرد</strong> <span class="small">&mdash; عمليات جرد تسجل الفرق بين الكمية الدفترية والفعلى.</span></td><td>رقم الجرد، التاريخ، المستودع، فرق الكمية</td></tr>
+<tr><td><strong>وحدات القياس</strong> <span class="small">&mdash; وحدات مثل الحبة والكرتون والكيلو.</span></td><td>اسم الوحدة، الرمز، معامل التحويل</td></tr>
+<tr><td><strong>تصنيفات المنتجات</strong> <span class="small">&mdash; تصنيفات تُستخدم لتنظيم كتالوج المنتجات.</span></td><td>اسم التصنيف، التصنيف الأعلى، عدد المنتجات</td></tr>
+<tr><td><strong>المنتجات</strong> <span class="small">&mdash; كتالوج المنتجات والخدمات مع الأسعار والضريبة.</span></td><td>رمز المنتج، سعر البيع، اسم المنتج، التصنيف، الكمية المتاحة</td></tr>
+<tr><td><strong>تحويل بين المستودعات</strong> <span class="small">&mdash; نقل كميات من مستودع إلى آخر.</span></td><td>رقم التحويل، التاريخ، من مستودع، إلى مستودع، الكمية</td></tr>
+<tr><td><strong>المستودعات</strong> <span class="small">&mdash; مواقع تخزين الكميات وأرصدتها.</span></td><td>اسم المستودع، الفرع، المدينة، إجمالي الكمية</td></tr>
+</tbody></table>
+<h3>العملاء والموردون</h3>
+<table class="tight"><thead><tr><th>الشاشة</th><th>الحقول الأساسية في شاشة الإنشاء</th></tr></thead><tbody>
+<tr><td><strong>العملاء</strong> <span class="small">&mdash; بيانات العملاء وأرصدة حساباتهم.</span></td><td>اسم العميل، الرصيد، رقم الجوال، البريد الإلكتروني، المدينة</td></tr>
+<tr><td><strong>الموردون</strong> <span class="small">&mdash; بيانات الموردين والالتزامات تجاههم.</span></td><td>اسم المورد، الرصيد، رقم الجوال، البريد الإلكتروني، المدينة</td></tr>
+</tbody></table>
+<h3>المحاسبة</h3>
+<table class="tight"><thead><tr><th>الشاشة</th><th>الحقول الأساسية في شاشة الإنشاء</th></tr></thead><tbody>
+<tr><td><strong>قيود اليومية</strong> <span class="small">&mdash; قيود مدينة ودائنة متوازنة.</span></td><td>رقم القيد، التاريخ، البيان، مدين، دائن</td></tr>
+<tr><td><strong>دليل الحسابات</strong> <span class="small">&mdash; شجرة الحسابات التي تُسجل عليها القيود.</span></td><td>رقم الحساب، اسم الحساب، الرصيد، نوع الحساب</td></tr>
+<tr><td><strong>القيود المحاسبية</strong> <span class="small">&mdash; قيود يومية مرتبطة بالمستخلصات والمصروفات.</span></td><td>الرقم، التاريخ، المبلغ، الحساب</td></tr>
+<tr><td><strong>سندات القبض</strong> <span class="small">&mdash; سندات قبض نقدية من العملاء.</span></td><td>رقم السند، التاريخ، المبلغ، العميل، طريقة الدفع</td></tr>
+</tbody></table>
+<h3>الموارد البشرية</h3>
+<table class="tight"><thead><tr><th>الشاشة</th><th>الحقول الأساسية في شاشة الإنشاء</th></tr></thead><tbody>
+<tr><td><strong>الإعلانات</strong> <span class="small">&mdash; إعلانات داخلية للموظفين.</span></td><td>العنوان، تاريخ النشر، الفرع</td></tr>
+<tr><td><strong>الحضور والانصراف</strong> <span class="small">&mdash; تسجيل حضور الموظفين يوميا.</span></td><td>التاريخ، الحضور، الانصراف، الموظف، التأخير (دقيقة)</td></tr>
+<tr><td><strong>العطلات</strong> <span class="small">&mdash; العطلات الرسمية في التقويم.</span></td><td>اسم العطلة، من، إلى، عدد الأيام</td></tr>
+<tr><td><strong>إدارة الإجازات</strong> <span class="small">&mdash; طلبات الإجازات وموافقاتها.</span></td><td>من، إلى، الموظف، نوع الإجازة، عدد الأيام</td></tr>
+<tr><td><strong>الرواتب</strong> <span class="small">&mdash; مسير رواتب شهري لكل موظف.</span></td><td>الشهر، الراتب، الخصومات، الصافي، الموظف</td></tr>
+<tr><td><strong>الموظفون</strong> <span class="small">&mdash; بيانات الموظفين ورواتبهم الأساسية.</span></td><td>اسم الموظف، الراتب، المسمى الوظيفي، الفرع، رقم الجوال</td></tr>
+</tbody></table>
+<h3>المدفوعات</h3>
+<table class="tight"><thead><tr><th>الشاشة</th><th>الحقول الأساسية في شاشة الإنشاء</th></tr></thead><tbody>
+<tr><td><strong>روابط الدفع</strong> <span class="small">&mdash; روابط دفع تُرسل للعميل.</span></td><td>الوصف، المبلغ، الرابط، تاريخ الإنشاء</td></tr>
+<tr><td><strong>سجل العمليات</strong> <span class="small">&mdash; كل عمليات الدفع الواردة.</span></td><td>رقم العملية، التاريخ، المبلغ، العميل، الوسيلة</td></tr>
+<tr><td><strong>المحفظة</strong> <span class="small">&mdash; حركات المحفظة والإيداعات.</span></td><td>رقم العملية، التاريخ، البيان، إيداع، سحب</td></tr>
+<tr><td><strong>التسويات</strong> <span class="small">&mdash; تحويل مستحقات المنشأة إلى حسابها البنكي.</span></td><td>رقم التسوية، التاريخ، المبلغ، الحساب البنكي</td></tr>
+</tbody></table>
+<h3>الإعدادات</h3>
+<table class="tight"><thead><tr><th>الشاشة</th><th>الحقول الأساسية في شاشة الإنشاء</th></tr></thead><tbody>
+<tr><td><strong>طرق الدفع</strong> <span class="small">&mdash; وسائل الدفع المتاحة للعملاء.</span></td><td>الاسم، النوع</td></tr>
+<tr><td><strong>الفروع</strong> <span class="small">&mdash; فروع المنشأة وعناوينها.</span></td><td>اسم الفرع، المدينة، الهاتف، المدير</td></tr>
+<tr><td><strong>ترقيم المستندات</strong> <span class="small">&mdash; بادئة وأرقام المستندات لكل نوع.</span></td><td>نوع المستند، البادئة، الرقم التالي</td></tr>
+<tr><td><strong>الضرائب</strong> <span class="small">&mdash; نسب الضريبة المطبقة على الفواتير.</span></td><td>اسم الضريبة، النسبة، حساب الضريبة</td></tr>
+<tr><td><strong>الأدوار والصلاحيات</strong> <span class="small">&mdash; مجموعات الصلاحيات الممنوحة للمستخدمين.</span></td><td>اسم الدور، الوصف، عدد المستخدمين</td></tr>
+<tr><td><strong>أنواع المستخدمين</strong> <span class="small">&mdash; تصنيف المستخدمين داخل المنشأة.</span></td><td>النوع، الوصف، عدد المستخدمين</td></tr>
+</tbody></table>
+</div>
+<div class="end">دفتر ٢ — دليل المستخدم · الإصدار 1.0.0</div>
+</section>
+</div></body></html>

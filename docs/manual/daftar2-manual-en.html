@@ -1,0 +1,419 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8">
+<title>Daftar 2 &mdash; User Manual</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  margin: 0; color: #16302b; background: #fff;
+  font: 11.4pt/1.72 -apple-system, "SF Arabic", "Geeza Pro", "Noto Naskh Arabic",
+        "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+.sheet { max-width: 190mm; margin: 0 auto; padding: 0; }
+[dir="rtl"] body { line-height: 1.95; }
+
+/* ---------- cover ---------- */
+.cover { min-height: 245mm; display: flex; flex-direction: column; justify-content: space-between;
+         padding: 6mm 0 4mm; page-break-after: always; }
+.cover .top { border-bottom: 2.5pt solid #0f6b5c; padding-bottom: 8mm; }
+.brand { font-size: 30pt; font-weight: 800; letter-spacing: -0.5pt; color: #0f6b5c; }
+.brandsub { font-size: 9pt; letter-spacing: 3.4pt; color: #7b8f8a; margin-top: 2mm; text-transform: uppercase; }
+.kick { display: inline-block; margin-top: 14mm; font-size: 9pt; letter-spacing: 2.6pt;
+        text-transform: uppercase; color: #a9713f; }
+h1.title { font-size: 40pt; line-height: 1.06; margin: 3mm 0 0; letter-spacing: -1.2pt; }
+.lead { font-size: 13.5pt; color: #415852; max-width: 140mm; line-height: 1.6; margin-top: 6mm; }
+.badges { display: flex; flex-wrap: wrap; gap: 2.4mm; margin-top: 7mm; }
+.badge { border: 0.6pt solid #cfdad6; border-radius: 999px; padding: 1.4mm 3.6mm;
+         font-size: 8.6pt; color: #38554e; }
+.cover .bot { border-top: 0.6pt solid #dbe4e1; padding-top: 5mm; font-size: 9pt; color: #74898a; }
+.cover .bot .ver { color: #16302b; font-weight: 650; }
+
+/* ---------- toc ---------- */
+.toc { page-break-after: always; }
+.toc h2 { font-size: 15pt; margin: 0 0 5mm; letter-spacing: -0.2pt; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { display: flex; align-items: baseline; gap: 2mm; padding: 1.1mm 0;
+          border-bottom: 0.4pt dotted #dfe7e4; }
+.toc .n { color: #0f6b5c; font-weight: 700; min-width: 8mm; }
+.toc .t { font-weight: 600; }
+.toc .s { color: #7b8f8a; font-size: 9.4pt; }
+.toc .fill { flex: 1; }
+
+/* ---------- sections ---------- */
+section.chap { page-break-before: always; }
+section.chap > header { margin: 0 0 6mm; padding-bottom: 3mm; border-bottom: 2pt solid #0f6b5c; }
+.chap .num { font-size: 8.6pt; letter-spacing: 2.4pt; color: #a9713f; text-transform: uppercase; }
+.chap h2 { font-size: 22pt; line-height: 1.15; margin: 1.5mm 0 1mm; letter-spacing: -0.5pt; color: #10312c; }
+.chap .sub { color: #6b8280; font-size: 10.6pt; }
+h3 { font-size: 13.2pt; margin: 7mm 0 2mm; color: #0f6b5c; letter-spacing: -0.2pt; }
+h4 { font-size: 11.4pt; margin: 5mm 0 1.5mm; }
+p { margin: 0 0 3mm; }
+strong, b { font-weight: 700; color: #0d2b26; }
+ul { margin: 0 0 3.5mm; padding-inline-start: 5.5mm; }
+li { margin-bottom: 1.6mm; }
+code { font: 10pt/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: #f2f6f5;
+       border: 0.4pt solid #e2eae8; border-radius: 2pt; padding: 0.2mm 1.2mm; }
+.kbd { display: inline-block; font: 9.2pt/1.4 ui-monospace, "SF Mono", Menlo, monospace;
+       border: 0.5pt solid #c6d3cf; border-bottom-width: 1.6pt; border-radius: 3pt;
+       padding: 0.3mm 1.6mm; background: #f7faf9; }
+.small { font-size: 8.8pt; color: #7b8f8a; }
+
+/* ---------- steps ---------- */
+ol.steps { counter-reset: s; list-style: none; margin: 0 0 4mm; padding: 0; }
+ol.steps > li { counter-increment: s; position: relative; padding-inline-start: 9mm;
+                margin-bottom: 2.6mm; }
+ol.steps > li::before { content: counter(s); position: absolute; inset-inline-start: 0; top: 0.2mm;
+  width: 6mm; height: 6mm; border-radius: 50%; background: #0f6b5c; color: #fff;
+  font-size: 8.6pt; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+
+/* ---------- tables ---------- */
+table { width: 100%; border-collapse: collapse; margin: 1mm 0 4.5mm; font-size: 10pt; }
+thead th { background: #eef4f2; text-align: start; font-weight: 700; color: #0d3a33;
+           border-bottom: 1.2pt solid #b9cdc7; padding: 2.2mm 2.6mm; }
+tbody td { padding: 2mm 2.6mm; border-bottom: 0.4pt solid #e4ecea; vertical-align: top; }
+tbody tr:nth-child(even) td { background: #fafcfb; }
+table.tight { font-size: 9.4pt; }
+table.tight td, table.tight th { padding: 1.6mm 2.2mm; }
+thead { display: table-header-group; }
+tr { page-break-inside: avoid; }
+
+/* ---------- callouts ---------- */
+.box { border-inline-start: 3pt solid #0f6b5c; background: #f4f8f7; border-radius: 2pt;
+       padding: 3.2mm 4mm; margin: 3mm 0 4.5mm; page-break-inside: avoid; }
+.box .bt { font-weight: 750; font-size: 9.6pt; letter-spacing: 0.2pt; margin-bottom: 1.2mm;
+           text-transform: none; color: #0f6b5c; }
+.box.note { border-inline-start-color: #4a7ba7; background: #f4f7fb; }
+.box.note .bt { color: #31597d; }
+.box.tip { border-inline-start-color: #6a8c3f; background: #f6f9f1; }
+.box.tip .bt { color: #4f6b2c; }
+.box.warn { border-inline-start-color: #b2512f; background: #fdf5f2; }
+.box.warn .bt { color: #9a4326; }
+
+/* ---------- figures ---------- */
+figure.fig { margin: 4mm 0 5mm; page-break-inside: avoid; }
+figure.fig img { width: 100%; border: 0.5pt solid #d8e2df; border-radius: 3pt; display: block; }
+figure.fig figcaption { font-size: 9pt; color: #6b8280; margin-top: 2mm; line-height: 1.5; }
+
+/* ---------- key/value lists ---------- */
+dl.plain { margin: 0 0 4mm; }
+dl.plain dt { font-weight: 700; color: #0d2b26; margin-top: 2.4mm; }
+dl.plain dd { margin: 0.4mm 0 0; color: #3d554f; }
+
+/* ---------- appendix ---------- */
+.apx h3 { font-size: 12pt; margin: 6mm 0 1.5mm; }
+.apx .meta { font-size: 9.2pt; color: #7b8f8a; margin-bottom: 1mm; }
+
+/* ---------- checklist ---------- */
+ul.check { list-style: none; padding-inline-start: 0; }
+ul.check li { padding-inline-start: 7mm; position: relative; }
+ul.check li::before { content: "\2713"; position: absolute; inset-inline-start: 0; color: #0f6b5c;
+                      font-weight: 700; }
+
+/* ---------- footer ---------- */
+.end { margin-top: 10mm; padding-top: 4mm; border-top: 0.6pt solid #dbe4e1;
+       font-size: 8.8pt; color: #7b8f8a; text-align: center; }
+</style></head><body><div class="sheet">
+<div class="cover"><div class="top">
+<div class="brand">Daftar 2</div><div class="brandsub">DAFTAR 2</div>
+<div class="kick">User Manual</div>
+<h1 class="title">User Manual</h1>
+<p class="lead">Everything you need to run your sales, stock and books on your own machine &mdash; from the first sign-in to your first balance sheet.</p>
+<div class="badges"><span class="badge">Version 1.0.0</span><span class="badge">macOS and Windows</span><span class="badge">Works offline</span><span class="badge">Arabic / English</span></div>
+</div><div class="bot"><div class="ver">Version 1.0.0 &mdash; December 2026</div><div>Written to match the final certified release</div></div></div>
+<div class="toc"><h2>Contents</h2><ol>
+<li><span class="n">1</span><span class="t">About this manual</span><span class="fill"></span><span class="s">Who it is for, and how to read it</span></li>
+<li><span class="n">2</span><span class="t">Overview</span><span class="fill"></span><span class="s">What Daftar 2 does, and how it works</span></li>
+<li><span class="n">3</span><span class="t">Installation</span><span class="fill"></span><span class="s">macOS and Windows</span></li>
+<li><span class="n">4</span><span class="t">Creating your account and company</span><span class="fill"></span><span class="s">The sign-up assistant in four steps</span></li>
+<li><span class="n">5</span><span class="t">Signing in, out, and language</span><span class="fill"></span><span class="s">Day-to-day use of the account</span></li>
+<li><span class="n">6</span><span class="t">The dashboard</span><span class="fill"></span><span class="s">Your week in one screen</span></li>
+<li><span class="n">7</span><span class="t">Customers and suppliers</span><span class="fill"></span><span class="s">Who you sell to and who you buy from</span></li>
+<li><span class="n">8</span><span class="t">Products and stock</span><span class="fill"></span><span class="s">What you sell, and how much you have</span></li>
+<li><span class="n">9</span><span class="t">Sales</span><span class="fill"></span><span class="s">From quotation to collection</span></li>
+<li><span class="n">10</span><span class="t">Purchases</span><span class="fill"></span><span class="s">What you buy, and what you owe</span></li>
+<li><span class="n">11</span><span class="t">Accounting</span><span class="fill"></span><span class="s">Chart of accounts and entries</span></li>
+<li><span class="n">12</span><span class="t">Human resources</span><span class="fill"></span><span class="s">Employees and their pay</span></li>
+<li><span class="n">13</span><span class="t">Payments</span><span class="fill"></span><span class="s">Wallet, links and reconciliations</span></li>
+<li><span class="n">14</span><span class="t">Reports</span><span class="fill"></span><span class="s">The figures you decide with</span></li>
+<li><span class="n">15</span><span class="t">Settings</span><span class="fill"></span><span class="s">Your account and your company data</span></li>
+<li><span class="n">16</span><span class="t">Administration and team</span><span class="fill"></span><span class="s">Who can do what</span></li>
+<li><span class="n">17</span><span class="t">Backup and restore</span><span class="fill"></span><span class="s">Protect your work in one minute</span></li>
+<li><span class="n">18</span><span class="t">Where your data lives</span><span class="fill"></span><span class="s">The files, moving them, and upgrading</span></li>
+<li><span class="n">19</span><span class="t">Troubleshooting</span><span class="fill"></span><span class="s">What most often gets in the way, and the fix</span></li>
+<li><span class="n">20</span><span class="t">Version information</span><span class="fill"></span><span class="s">What you are holding now</span></li>
+<li><span class="n">A</span><span class="t">Appendix: screens and their fields</span><span class="fill"></span><span class="s">A quick reference to every screen and what is in it</span></li>
+</ol></div>
+<section class="chap">
+<header><div class="num">Chapter 1</div><h2>About this manual</h2><div class="sub">Who it is for, and how to read it</div></header>
+<p>This manual explains, step by step, how to install Daftar 2 on your machine, create your account and company, and then run your daily work: customers, products, invoices, purchases, journal entries, payroll and reports.</p>
+<p>It is written for the business owner and for the employee alike. You need no accounting background and no technical background to follow it; every screen name and button it mentions is exactly what you see in front of you.</p>
+<h3>How to read it</h3>
+<table class="tight"><thead><tr><th>Element</th><th>Meaning</th></tr></thead><tbody><tr><td>Numbered steps <span class='small'>(1 2 3)</span></td><td>Do them in order, top to bottom.</td></tr><tr><td>Note box</td><td>A detail you may notice that does not stop the work.</td></tr><tr><td>Warning box</td><td>Something to be careful about &mdash; ignoring it can cost you data or time.</td></tr><tr><td>Tip box</td><td>A faster or better way to work.</td></tr><tr><td>Tables</td><td>A quick comparison between screens, fields or solutions.</td></tr></tbody></table>
+<h3>Where to start</h3>
+<ul><li>Not installed yet: start with Chapter 3, then Chapter 4.</li><li>Account ready and you want your first invoice: read Chapter 7, then Chapter 9.</li><li>Stuck right now: go straight to Chapter 19, Troubleshooting.</li></ul>
+<div class="box note"><div class="bt">About this edition</div>This manual matches certified release 1.0.0 (source d0bf328). If your screen differs from the manual, you are most likely on a newer build &mdash; see Chapter 20 to check your version number.</div>
+</section>
+<section class="chap">
+<header><div class="num">Chapter 2</div><h2>Overview</h2><div class="sub">What Daftar 2 does, and how it works</div></header>
+<p>Daftar 2 is a complete accounting and sales program that runs <strong>on your machine</strong>. It sends nothing to an outside server, needs no internet to work, and needs no email address to activate an account.</p>
+<h3>Four properties that govern everything</h3>
+<ul><li><strong>Your data stays with you.</strong> Everything is stored in a single database file on disk that you can back up and move whenever you like.</li><li><strong>One engine for the numbers.</strong> Invoices, journal entries and reports are all read from the same accounting engine, so a figure in a report never disagrees with the same figure on an invoice.</li><li><strong>A bilingual interface.</strong> Arabic and English, each with the correct text direction, switchable at any moment.</li><li><strong>Clear permissions.</strong> Owner, manager, accountant, cashier and viewer &mdash; each gets only what they need.</li></ul>
+<h3>The main menu</h3>
+<p>Work is grouped in the sidebar, and each group opens to reveal its screens:</p>
+<table><thead><tr><th>Group</th><th>What you find inside</th></tr></thead><tbody><tr><td>Home</td><td>The dashboard.</td></tr><tr><td>Sales</td><td>Sales invoices, quotations, price lists, sales returns, point of sale, shifts.</td></tr><tr><td>Purchases</td><td>Purchase invoices and purchase orders.</td></tr><tr><td>Products and stock</td><td>Products, product categories, warehouses, stock counts, stock transfers, units of measure.</td></tr><tr><td>Customers and suppliers</td><td>Customers and their balances, suppliers and what you owe them.</td></tr><tr><td>Accounting</td><td>Chart of accounts, journal entries, accounting entries, receipts.</td></tr><tr><td>Human resources</td><td>Employees, attendance, leave management, payroll, holidays, announcements.</td></tr><tr><td>Payments</td><td>Wallet, payment links, transaction history, reconciliations.</td></tr><tr><td>Settings</td><td>User types, roles and permissions, taxes, payment methods, branches, document numbering.</td></tr></tbody></table>
+<p>Above the list sits your account button, from which you reach your profile, switch the language, sign out, and pick a company if you have more than one.</p>
+<div class="box note"><div class="bt">The first account in an installation</div>The first account you create becomes the <strong>owner</strong> of the business, and is the only one that can manage members, roles and backups. Create the owner account in the name of someone responsible, not of an employee who may leave.</div>
+<div class="box tip"><div class="bt">Global search</div>Press <span class='kbd'>&#8984;K</span> on macOS or <span class='kbd'>Ctrl+K</span> on Windows on any screen, then type a customer, product or invoice number &mdash; and jump straight there without walking the menus.</div>
+</section>
+<section class="chap">
+<header><div class="num">Chapter 3</div><h2>Installation</h2><div class="sub">macOS and Windows</div></header>
+<p>Downloading Daftar 2 gives you one file per system. You need no extra services installed, no cloud account, and no internet connection after the download.</p>
+<h3>On macOS</h3>
+<ol class="steps"><li>Open <b>Daftar2-1.0.0-macOS-x64.zip</b> in your Downloads folder.</li><li>Drag <b>Daftar 2.app</b> into your <b>Applications</b> folder. Do not run it from inside the zip.</li><li>Open the app with a double click.</li><li>If macOS says it cannot open the app because it is from an unidentified developer, open <b>System Settings &rsaquo; Privacy &amp; Security</b> and press <b>Open Anyway</b> below the message. You are asked once per machine.</li></ol>
+<h3>On Windows</h3>
+<p>There are two ways; pick one:</p>
+<table class="tight"><thead><tr><th>Way</th><th>Steps</th><th>Best for</th></tr></thead><tbody><tr><td>The installer</td><td>Run <b>Daftar2-Setup-x64.exe</b> and follow the wizard. It creates a Start menu and desktop shortcut.</td><td>Daily use on one machine.</td></tr><tr><td>The portable build</td><td>Extract <b>Daftar2-1.0.0-windows-x64.zip</b> into a fixed folder, then run <b>Daftar 2.exe</b>.</td><td>Running from a flash drive, or without admin rights.</td></tr></tbody></table>
+<h3>Requirements</h3>
+<table><thead><tr><th>Item</th><th>Minimum</th></tr></thead><tbody><tr><td>macOS</td><td>macOS 11 or newer (Intel or Apple Silicon).</td></tr><tr><td>Windows</td><td>Windows 10 or 11, 64-bit.</td></tr><tr><td>Memory</td><td>4 GB (8 GB preferred).</td></tr><tr><td>Disk space</td><td>400 MB for the app, growing with your data and backups.</td></tr><tr><td>Display</td><td>1280 &times; 720 or larger.</td></tr><tr><td>Internet</td><td>Needed for the download only.</td></tr></tbody></table>
+<div class="box warn"><div class="bt">Do not run it from a network drive</div>Keep the data folder on an internal disk. Running from a shared folder or network drive can slow saving and expose the database to corruption when the connection drops.</div>
+<div class="box tip"><div class="bt">Windows: where is my data?</div>In the portable build the data lives in your user folder (<code>%APPDATA%\Daftar 2</code>), not beside the program. That is deliberate: updating the program or moving its folder does not touch your data. Details in Chapter 18.</div>
+</section>
+<section class="chap">
+<header><div class="num">Chapter 4</div><h2>Creating your account and company</h2><div class="sub">The sign-up assistant in four steps</div></header>
+<p>The first launch shows the sign-in screen. Press <strong>&ldquo;Create a new account&rdquo;</strong> to start the Smart Sign-up Assistant, which collects your account, your company and your accounting setup in four consecutive steps.</p>
+<figure class="fig"><img src="en-assets/12-signup-en-step1.png" alt="Step one: your name and username. The assistant validates every field before it "><figcaption>Step one: your name and username. The assistant validates every field before it lets you continue.</figcaption></figure>
+<h3>Step 1 &mdash; Identity</h3>
+<ul><li><strong>Full name:</strong> as you want it to appear in your records and reports.</li><li><strong>Username:</strong> 3 to 32 characters, starting with a letter, accepting letters, digits, dot, hyphen and underscore. It is not easy to change later &mdash; choose carefully.</li></ul>
+<h3>Step 2 &mdash; Company</h3>
+<ul><li><strong>Company name:</strong> the full trading name as it appears on your invoices.</li><li><strong>Country / region:</strong> sets the default currency and the suggested tax rate.</li><li><strong>Activity:</strong> retail, services, contracting&hellip; it shapes the suggested chart of accounts.</li></ul>
+<h3>Step 3 &mdash; Suggested setup</h3>
+<p>The assistant shows what it will apply to your company: the chart of accounts, the VAT rate and the currency. Review it, then continue &mdash; the settings are saved with the company and can be changed later from Settings.</p>
+<figure class="fig"><img src="en-assets/05-signup-step3-plan.png" alt="Step three: a summary of the accounting setup that will be created for your comp"><figcaption>Step three: a summary of the accounting setup that will be created for your company before you confirm it.</figcaption></figure>
+<h3>Step 4 &mdash; Password</h3>
+<ul><li>A password of at least 8 characters containing a letter and a digit, confirmed in the second field.</li><li>An email address is entirely optional &mdash; nothing is sent to you, and no internet is required.</li><li>Accepting the terms is required once.</li></ul>
+<p>After pressing <strong>&ldquo;Create and activate account&rdquo;</strong> your account is ready and the app takes you to the dashboard.</p>
+<h3>Recovery codes &mdash; the most important screen in this manual</h3>
+<p>Daftar 2 shows ten recovery codes once, and only once, when the account is created. These codes are your only way back in if you lose your password.</p>
+<ol class="steps"><li>Press <b>&ldquo;Copy codes&rdquo;</b> to put them in a safe file, or <b>&ldquo;Download file&rdquo;</b> to save them to your machine.</li><li>Keep them somewhere they cannot get lost: a password manager, an encrypted file, or paper in a safe.</li><li>Tick <b>&ldquo;I have saved the codes in a safe place&rdquo;</b>, then press <b>&ldquo;Go to the dashboard&rdquo;</b>.</li></ol>
+<div class="box warn"><div class="bt">These codes are never shown again</div>The codes cannot be retrieved once this screen is closed, and nobody can reopen your account on your behalf. Each code works exactly once.</div>
+<div class="box note"><div class="bt">Your data at this stage</div>No email was sent, no service key was requested, and the app contacted no external service. If you checked the email log in Administration you would find it empty &mdash; which is the correct behaviour.</div>
+</section>
+<section class="chap">
+<header><div class="num">Chapter 5</div><h2>Signing in, out, and language</h2><div class="sub">Day-to-day use of the account</div></header>
+<h3>Signing in</h3>
+<ol class="steps"><li>Start the app. The sign-in screen appears.</li><li>Type your <b>username</b> or <b>email</b> in the first field.</li><li>Type your password, then press <b>&ldquo;Sign in&rdquo;</b>.</li><li>Turn on <b>&ldquo;Remember me&rdquo;</b> only if this machine is yours alone.</li></ol>
+<p>If the app rejects your password, check your keyboard language first (an Arabic letter instead of a Latin one in the password causes most rejections).</p>
+<h3>Forgotten password</h3>
+<ol class="steps"><li>Press <b>&ldquo;Forgot password?&rdquo;</b> on the sign-in screen.</li><li>Choose the <b>&ldquo;Recovery code&rdquo;</b> tab.</li><li>Type your username, one of the ten codes you saved, and a new password.</li><li>After saving, that code is spent while your other codes stay valid, and the app shows how many remain.</li></ol>
+<div class="box note"><div class="bt">The &ldquo;email link&rdquo; tab</div>It exists for older accounts connected to a configured mail server. On a fresh installation with no mail setup no link ever arrives &mdash; use recovery codes.</div>
+<h3>Changing language and direction</h3>
+<p>Open your account button above the sidebar, then choose <strong>&ldquo;English&rdquo;</strong> or <strong>&ldquo;&#1575;&#1604;&#1593;&#1585;&#1576;&#1610;&#1577;&rdquo;</strong>. The interface text and direction (right-to-left / left-to-right) switch immediately, and the choice is remembered on this machine.</p>
+<h3>Signing out</h3>
+<p>From the same menu: <strong>&ldquo;Sign out&rdquo;</strong>. It ends the session and returns you to the sign-in screen without touching your data.</p>
+<h3>Companies</h3>
+<p>If you have more than one company, your account menu lists your companies. Choosing one makes every screen and report work inside that company, with no mixing between the figures of two companies.</p>
+</section>
+<section class="chap">
+<header><div class="num">Chapter 6</div><h2>The dashboard</h2><div class="sub">Your week in one screen</div></header>
+<p>The first thing you see after signing in. Four cards at the top, a chart in the middle, and a table of your latest invoices at the bottom.</p>
+<figure class="fig"><img src="en-assets/09-dashboard-en.png" alt="The dashboard in English: performance cards, the last six months, and the latest"><figcaption>The dashboard in English: performance cards, the last six months, and the latest invoices.</figcaption></figure>
+<table class="tight"><thead><tr><th>Card</th><th>What it shows</th><th>The decision it helps</th></tr></thead><tbody><tr><td>Total sales</td><td>The value of what you sold in the period shown.</td><td>Is this month better than last?</td></tr><tr><td>Amounts collected</td><td>What actually came into your till.</td><td>Is collection keeping up with sales?</td></tr><tr><td>Amounts due</td><td>What has not been paid on your invoices yet.</td><td>Who should you call today?</td></tr><tr><td>Purchases</td><td>The value of purchase orders.</td><td>Is your cost moving sensibly?</td></tr></tbody></table>
+<ul><li><strong>The chart:</strong> six months of sales movement, so you read the trend rather than a single figure.</li><li><strong>The latest invoices table:</strong> number, customer, total, status and date. Press <b>&ldquo;View all&rdquo;</b> to reach the full invoice list.</li></ul>
+<div class="box note"><div class="bt">Where do these numbers come from?</div>From the same certified reporting engine. If you take &ldquo;total sales&rdquo; from the dashboard and compare it with a sales summary report for the same period, you get the same figure. Any difference means the two periods differ, not that the numbers are wrong.</div>
+<div class="box tip"><div class="bt">Start your day here</div>One minute on the dashboard tells you two things: whether there are due amounts to chase, and whether sales are on their normal course. The rest is detail.</div>
+</section>
+<section class="chap">
+<header><div class="num">Chapter 7</div><h2>Customers and suppliers</h2><div class="sub">Who you sell to and who you buy from</div></header>
+<p>Two similar screens: customers for those you sell to, suppliers for those you buy from. Each record carries its own balance and appears in reports under its name.</p>
+<h3>Adding a customer</h3>
+<ol class="steps"><li>Open <b>Customers and suppliers &rsaquo; Customers</b>.</li><li>Press <b>&ldquo;New&rdquo;</b>.</li><li>Fill in the name (required), mobile, email and city, then press <b>&ldquo;Save&rdquo;</b>.</li><li>The balance stays zero until you issue the first invoice or receipt against it.</li></ol>
+<h3>Customer fields</h3>
+<table class="tight"><thead><tr><th>Field</th><th>Description</th></tr></thead><tbody><tr><td>Customer name</td><td>Required; appears on invoices and reports.</td></tr><tr><td>Mobile</td><td>For quick contact and searching.</td></tr><tr><td>Email</td><td>Optional; only used for sending if you set mail up.</td></tr><tr><td>City</td><td>Chosen from the city list; useful for regional reports.</td></tr><tr><td>Balance</td><td>Updated automatically from invoices and receipts &mdash; do not type in it.</td></tr><tr><td>Status</td><td>Active or inactive. Inactive records stay in the books but are not offered on new invoices.</td></tr></tbody></table>
+<h3>The customer list</h3>
+<ul><li><strong>Search:</strong> by name, mobile or email.</li><li><strong>Filter:</strong> by status (active / inactive).</li><li><strong>Sort:</strong> press any column header to sort ascending or descending.</li><li><strong>Export:</strong> the <b>&ldquo;Export file&rdquo;</b> button downloads what you see in the table as a CSV that opens in Excel.</li><li><strong>Row actions:</strong> view, edit and delete &mdash; and deletion does not touch linked invoices if any exist.</li></ul>
+<div class="box tip"><div class="bt">Cities first</div>Enter the cities you actually work in, then use the city filter &mdash; you get a geographic picture of your sales with no extra setup.</div>
+</section>
+<section class="chap">
+<header><div class="num">Chapter 8</div><h2>Products and stock</h2><div class="sub">What you sell, and how much you have</div></header>
+<p>Six screens work together: products (what you sell), product categories (how you arrange it), warehouses (where you keep it), stock counts (how much you really have), stock transfers (how you move it), and units of measure (how you measure it).</p>
+<h3>Adding a product</h3>
+<ol class="steps"><li>Open <b>Products and stock &rsaquo; Products</b> then <b>&ldquo;New&rdquo;</b>.</li><li>Type the product name, and choose the category and unit of measure.</li><li>Enter the selling price (and the cost price if you want margin figures).</li><li>Set the opening quantity and the warehouse it starts in.</li><li>Press <b>&ldquo;Save&rdquo;</b> &mdash; the product is now ready to appear on invoices.</li></ol>
+<h3>How stock moves</h3>
+<table><thead><tr><th>Action</th><th>Effect on quantity</th></tr></thead><tbody><tr><td>Sales invoice</td><td>Reduces the quantity in the chosen warehouse.</td></tr><tr><td>Sales return</td><td>Increases the quantity again.</td></tr><tr><td>Purchase invoice</td><td>Increases the quantity.</td></tr><tr><td>Purchase return</td><td>Reduces the quantity.</td></tr><tr><td>Stock count</td><td>Fixes the actual counted quantity and exposes the difference.</td></tr><tr><td>Stock transfer</td><td>Moves quantity between two warehouses without changing the total.</td></tr></tbody></table>
+<div class="box warn"><div class="bt">A stock count does not rewrite history</div>The count fixes the balance as of its date, but it does not delete earlier invoices. If a difference appears, review the item's movement in the same period before accepting it.</div>
+<p>Every item has a view page showing its details and movement, an edit page, and a create page. In lists you can search by name or code, and export to CSV.</p>
+</section>
+<section class="chap">
+<header><div class="num">Chapter 9</div><h2>Sales</h2><div class="sub">From quotation to collection</div></header>
+<p>The sales cycle in Daftar 2: quotation &rarr; invoice &rarr; (payment) &rarr; receipt. And if your business is retail you can sell straight from the point of sale.</p>
+<h3>Issuing an invoice</h3>
+<ol class="steps"><li>Open <b>Sales &rsaquo; Sales invoices</b> then <b>&ldquo;New&rdquo;</b>.</li><li>Choose the <b>customer</b> (or add one from the same screen).</li><li>Add lines: product, quantity, price. The app computes the total and the tax automatically.</li><li>Review the total and tax, then press <b>&ldquo;Save&rdquo;</b>.</li><li>From the invoice page you can <b>view</b> it, <b>edit</b> it, or record a payment against it.</li></ol>
+<h3>Invoice status</h3>
+<table class="tight"><thead><tr><th>Status</th><th>Meaning</th><th>What you do</th></tr></thead><tbody><tr><td>Paid</td><td>The whole amount was settled.</td><td>Nothing &mdash; it is closed.</td></tr><tr><td>Partially paid</td><td>Part of the amount was settled.</td><td>Track the rest in the receivables ageing report.</td></tr><tr><td>Unpaid</td><td>Nothing settled yet.</td><td>Send a reminder or record a receipt.</td></tr><tr><td>Draft</td><td>Not confirmed yet.</td><td>Review it, then confirm it.</td></tr><tr><td>Cancelled</td><td>Cancelled and not counted.</td><td>Issue a new invoice if needed.</td></tr></tbody></table>
+<h3>The rest of the sales screens</h3>
+<dl class="plain"><dt>Quotations</dt><dd>A preliminary offer to the customer with a price and a validity period. Once accepted it becomes an invoice.</dd><dt>Price lists</dt><dd>Special prices for a group of customers or a seasonal period.</dd><dt>Sales returns</dt><dd>Return an item or a whole invoice, with the quantity put back into stock.</dd><dt>Point of sale</dt><dd>The POS terminals linked to your warehouses, used for quick selling.</dd><dt>Shifts</dt><dd>Opening and closing a cashier shift and reconciling the cash at its end.</dd></dl>
+<div class="box tip"><div class="bt">Numbering is automatic</div>Do not type the invoice number by hand; the app generates it from the <b>document numbering</b> setup in Settings. Change the prefix or sequence there, not on the invoice.</div>
+</section>
+<section class="chap">
+<header><div class="num">Chapter 10</div><h2>Purchases</h2><div class="sub">What you buy, and what you owe</div></header>
+<p>Two screens: purchase orders (what you asked for) and purchase invoices (what arrived, and the obligation it created).</p>
+<h3>The purchase cycle</h3>
+<ol class="steps"><li>Create a <b>purchase order</b> for the supplier with the items you need.</li><li>When the goods arrive, create a <b>purchase invoice</b> with the same items &mdash; it raises stock and shows the obligation on the supplier's account.</li><li>Record settlement with a receipt voucher or a payment against the invoice.</li></ol>
+<table><thead><tr><th>Screen</th><th>Its effect</th></tr></thead><tbody><tr><td>Purchase orders</td><td>A preliminary commitment; it moves neither stock nor accounts.</td></tr><tr><td>Purchase invoices</td><td>Raises stock and creates the obligation to the supplier.</td></tr></tbody></table>
+<div class="box note"><div class="bt">The balance lives in one place</div>Do not type the supplier's balance into their card by hand. Everything you owe them is produced by your invoices, returns and vouchers &mdash; and that is what makes the supplier ageing report correct.</div>
+</section>
+<section class="chap">
+<header><div class="num">Chapter 11</div><h2>Accounting</h2><div class="sub">Chart of accounts and entries</div></header>
+<p>This section speaks to whoever understands entries; if you do not need them, you can run your business from invoices and reports alone, and the entries will be built for you.</p>
+<dl class="plain"><dt>Chart of accounts</dt><dd>The tree of your accounts: assets, liabilities, revenue, expenses. Every financial report is built from it.</dd><dt>Journal entries</dt><dd>A balanced manual entry (debit = credit) for any transaction no ready screen covers.</dd><dt>Accounting entries</dt><dd>The entries produced by daily operations, gathered for review.</dd><dt>Receipt vouchers</dt><dd>A collection from a customer that lowers their balance and raises your cash.</dd></dl>
+<h3>A correct journal entry</h3>
+<ol class="steps"><li>Open <b>Accounting &rsaquo; Journal entries</b> then <b>&ldquo;New&rdquo;</b>.</li><li>Choose the date and the description.</li><li>Add at least two lines: a debit account with an amount, and a credit account with the same amount.</li><li>Verify that total debits equal total credits before saving.</li></ol>
+<div class="box warn"><div class="bt">An unbalanced entry means a wrong report</div>Daftar 2 refuses to save an unbalanced entry, but it cannot know your intent. Check the account before the amount: a balanced entry on the wrong account corrupts your balance sheet with figures that look right.</div>
+</section>
+<section class="chap">
+<header><div class="num">Chapter 12</div><h2>Human resources</h2><div class="sub">Employees and their pay</div></header>
+<p>Six screens cover the employee cycle: employees, attendance, leave, payroll, holidays and announcements.</p>
+<dl class="plain"><dt>Employees</dt><dd>The employee's details, salary and appointment.</dd><dt>Attendance</dt><dd>Recording check-in and check-out day by day.</dd><dt>Leave</dt><dd>Leave requests, their balance, and their approval.</dd><dt>Payroll</dt><dd>The monthly payroll run and its deductions.</dd><dt>Holidays</dt><dd>Days on which work is not counted.</dd><dt>Announcements</dt><dd>An internal circular to all employees.</dd></dl>
+<div class="box tip"><div class="bt">Start with holidays</div>Before your first payroll run, enter the official holidays for your year. Attendance and payroll are computed on them, and entering them later costs you a recalculation.</div>
+</section>
+<section class="chap">
+<header><div class="num">Chapter 13</div><h2>Payments</h2><div class="sub">Wallet, links and reconciliations</div></header>
+<dl class="plain"><dt>Wallet</dt><dd>The balances of your money accounts and what came in and out of them.</dd><dt>Payment links</dt><dd>Links to share with a customer so they can settle an invoice.</dd><dt>Transaction history</dt><dd>Every money movement in chronological order.</dd><dt>Reconciliations</dt><dd>Matching what you actually hold against what is recorded.</dd></dl>
+<p>The <strong>payment methods</strong> themselves are managed from Settings: cash, bank transfer, card, and others &mdash; and they are what you choose when recording any payment.</p>
+<div class="box note"><div class="bt">What Daftar 2 does not need</div>Payments work inside your program with no external payment gateway. You need no linked bank account and no service key merely to record what you collected.</div>
+</section>
+<section class="chap">
+<header><div class="num">Chapter 14</div><h2>Reports</h2><div class="sub">The figures you decide with</div></header>
+<p>One screen gathers ten reports, all read from the same accounting engine that your invoices are read from.</p>
+<table><thead><tr><th>Report</th><th>Answers the question</th></tr></thead><tbody><tr><td>Trial balance</td><td>Do my total debits equal my total credits?</td></tr><tr><td>Balance sheet</td><td>What are my assets, liabilities and equity on a given date?</td></tr><tr><td>Income statement</td><td>Did I profit or lose in this period?</td></tr><tr><td>General ledger</td><td>What is the movement on a given account, line by line?</td></tr><tr><td>VAT return</td><td>How much tax do I owe for this period?</td></tr><tr><td>Customer ageing</td><td>Who is late paying, and by how much?</td></tr><tr><td>Supplier ageing</td><td>Whom do I owe, and how much?</td></tr><tr><td>Customer statement</td><td>What is the whole relationship between me and this customer?</td></tr><tr><td>Available stock</td><td>What quantities and values do I hold now?</td></tr><tr><td>Sales summary</td><td>How much did I sell, at what volume, in which period?</td></tr></tbody></table>
+<h3>Running a report</h3>
+<ol class="steps"><li>Open <b>Reports</b> and choose the report.</li><li>Set the filters: <b>company</b>, <b>from date</b>, <b>to date</b>, or <b>as of</b> for point-in-time reports, and <b>customer</b> where needed.</li><li>Press <b>&ldquo;Run&rdquo;</b>, then <b>&ldquo;Export file&rdquo;</b> to get a CSV that opens in Excel.</li></ol>
+<p>From reports that show accounts you can drill from the figure into its detail: from trial balance to general ledger to account movement &mdash; without losing the filters you set.</p>
+<div class="box tip"><div class="bt">Compare like with like</div>The most common mistake in reading reports is comparing one period with a different one. Fix &ldquo;from/to&rdquo; first, then compare.</div>
+</section>
+<section class="chap">
+<header><div class="num">Chapter 15</div><h2>Settings</h2><div class="sub">Your account and your company data</div></header>
+<h3>Your account settings</h3>
+<p>Opened from your account button or from <strong>Settings</strong>, containing nine sections:</p>
+<table><thead><tr><th>Section</th><th>What you change there</th></tr></thead><tbody><tr><td>User</td><td>Your name and basic details.</td></tr><tr><td>Security</td><td>Password and protection settings.</td></tr><tr><td>Business</td><td>Company name, currency, business identifier and interface language.</td></tr><tr><td>Email</td><td>Mail server setup if you want to send messages from the app.</td></tr><tr><td>Sessions</td><td>Open devices/sessions and closing them.</td></tr><tr><td>Preferences</td><td>Display options and notifications.</td></tr><tr><td>Appearance</td><td>Light/dark mode and colours.</td></tr><tr><td>Data</td><td>Exporting your account data.</td></tr><tr><td>Deactivate account</td><td>Disabling the account &mdash; not easily reversible.</td></tr></tbody></table>
+<div class="box tip"><div class="bt">Language in two places</div>Switching language is available from your account menu (quick) and from the <b>Business</b> section (permanent). Both do the same thing.</div>
+<h3>Work settings</h3>
+<p>The settings of the business itself are gathered under the <strong>Settings</strong> group in the sidebar:</p>
+<dl class="plain"><dt>Branches</dt><dd>Your company's branches, used to classify invoices and stock by branch.</dd><dt>Taxes</dt><dd>Tax types and rates (VAT at 15% by default for Saudi Arabia).</dd><dt>Payment methods</dt><dd>Cash, transfer, card, and any method you use.</dd><dt>Document numbering</dt><dd>Prefix and sequence for invoice and voucher numbers.</dd><dt>Roles and permissions</dt><dd>Who sees what &mdash; covered in detail in the administration chapter.</dd><dt>User types</dt><dd>Extra permission categories if you need them.</dd></dl>
+<div class="box warn"><div class="bt">Changing the tax rate does not recompute the past</div>A tax rate change applies to new documents only. Earlier invoices keep the rate they were issued with &mdash; which is the correct accounting behaviour.</div>
+</section>
+<section class="chap">
+<header><div class="num">Chapter 16</div><h2>Administration and team</h2><div class="sub">Who can do what</div></header>
+<p>The <strong>Administration</strong> screen is available to the owner, and manages your team, their permissions, and the record of what happened in the system.</p>
+<h3>Roles</h3>
+<table><thead><tr><th>Role</th><th>What it can do</th></tr></thead><tbody><tr><td>Owner</td><td>Everything, including members, roles, backups and deactivating the account.</td></tr><tr><td>Manager</td><td>All daily operations and reports, without changing core account data.</td></tr><tr><td>Accountant</td><td>Financial statements, entries, collection and expenses.</td></tr><tr><td>Cashier</td><td>Selling from the point of sale and its shifts only.</td></tr><tr><td>Viewer</td><td>Reading screens and reports without editing.</td></tr></tbody></table>
+<h3>Administration sections</h3>
+<dl class="plain"><dt>Overview</dt><dd>Team counters: owners, managers, pending invitations, active sessions, the last 24 hours of events, and queued email.</dd><dt>Members</dt><dd>Adding members, setting their roles and disabling them.</dd><dt>Invitations</dt><dd>Invitations not yet completed &mdash; resend or cancel them.</dd><dt>Sessions</dt><dd>Who is inside the system now, and on which device.</dd><dt>Audit log</dt><dd>Who did what and when: sign-in, access, creation, edit and delete.</dd></dl>
+<div class="box tip"><div class="bt">The audit log is your friend</div>If a figure changed and you did not expect it, the audit log tells you who changed it and when. Check it before assuming the program is wrong.</div>
+</section>
+<section class="chap">
+<header><div class="num">Chapter 17</div><h2>Backup and restore</h2><div class="sub">Protect your work in one minute</div></header>
+<p>A backup in Daftar 2 is a single file containing <strong>everything</strong>: your data, your books and your companies. It is created with one press and restored with one press.</p>
+<h3>Taking a backup now</h3>
+<ol class="steps"><li>Open <b>Settings &rsaquo; Backup</b>.</li><li>Press <b>&ldquo;Back up now&rdquo;</b>.</li><li>Wait for it to appear in the table with the status <b>Healthy</b>.</li><li>Press <b>&ldquo;Download&rdquo;</b> to keep a copy off this machine (a flash drive or an external disk).</li></ol>
+<h3>The backup table</h3>
+<table><thead><tr><th>Column</th><th>What it means</th></tr></thead><tbody><tr><td>Backup</td><td>The file name and when it was created.</td></tr><tr><td>Date</td><td>When the backup was made.</td></tr><tr><td>Size</td><td>Its size on disk.</td></tr><tr><td>Status</td><td>Healthy, or corrupt if verification failed.</td></tr><tr><td>Actions</td><td>Verify, download, restore, delete.</td></tr></tbody></table>
+<h3>Restoring</h3>
+<ol class="steps"><li>From the same table, choose the backup and press <b>&ldquo;Restore&rdquo;</b>.</li><li>Type the word <b>RESTORE</b> exactly to confirm, and enter your password.</li><li>Confirm. The app first saves a safety copy of the current state, then restores.</li><li>Sign in again once the restore has finished.</li></ol>
+<div class="box warn"><div class="bt">A restore replaces everything</div>All data returns to the moment of the backup. Anything entered afterwards is lost &mdash; which is why a safety copy is created automatically before the operation, and you can go back to it.</div>
+<h3>Automatic scheduling</h3>
+<ul><li>Turn on automatic backup and set how many hours apart it runs.</li><li><strong>Backups kept:</strong> the oldest is deleted once the count is exceeded.</li><li>Scheduling is available to the owner only.</li><li>Automatic backups appear in the same table &mdash; review them regularly rather than assuming they work.</li></ul>
+<div class="box tip"><div class="bt">The 3-2-1 rule</div>Three copies, on two different media, one of them off the machine. A copy on the same disk alone does not protect you from disk failure or a stolen machine.</div>
+</section>
+<section class="chap">
+<header><div class="num">Chapter 18</div><h2>Where your data lives</h2><div class="sub">The files, moving them, and upgrading</div></header>
+<p>All your data is in a single database file managed by SQLite inside the app's data folder. No cloud service, no external account, no silent synchronisation.</p>
+<table><thead><tr><th>System</th><th>Data folder</th></tr></thead><tbody><tr><td>macOS</td><td><code>~/Library/Application Support/Daftar 2/</code></td></tr><tr><td>Windows</td><td><code>%APPDATA%\Daftar 2\</code></td></tr></tbody></table>
+<p>Inside the folder: <code>data/daftar2.sqlite</code> (the database), <code>data/backups/</code> (backups) and <code>logs/</code> (run logs).</p>
+<h3>Moving to another machine</h3>
+<ol class="steps"><li>On the old machine: take a backup, then press <b>&ldquo;Download&rdquo;</b>.</li><li>Install Daftar 2 on the new machine, run it once, then close it.</li><li>Open the app on the new machine and sign in, then <b>Settings &rsaquo; Backup &rsaquo; Restore</b> and restore the downloaded file.</li><li>Check the dashboard: the figures should match what was on the old machine.</li></ol>
+<div class="box note"><div class="bt">About upgrading</div>Before every automatic database upgrade the app creates a copy whose name starts with <code>pre-migration</code> in the backups folder. Keep it until you are sure everything works after the upgrade.</div>
+<div class="box warn"><div class="bt">Do not copy the database while the app runs</div>Copying <code>daftar2.sqlite</code> by hand while the app is running can give you an incomplete file. Use the backup button inside the app &mdash; it copies safely.</div>
+</section>
+<section class="chap">
+<header><div class="num">Chapter 19</div><h2>Troubleshooting</h2><div class="sub">What most often gets in the way, and the fix</div></header>
+<table class="tight"><thead><tr><th>What you see</th><th>Likely cause</th><th>What to do</th></tr></thead><tbody><tr><td>&ldquo;Incorrect username or password&rdquo;</td><td>A typo, or a different keyboard language.</td><td>Retype after checking the language. If it keeps failing, use a recovery code.</td></tr><tr><td>&ldquo;Username already taken&rdquo;</td><td>The name belongs to an earlier account.</td><td>Choose another name, or sign in with the old account.</td></tr><tr><td>A white screen or empty window</td><td>The interface did not finish loading.</td><td>Close the app and reopen it. If it repeats, reinstall the same build.</td></tr><tr><td>The app will not open on macOS</td><td>The system blocked an unsigned app.</td><td>System Settings &rsaquo; Privacy &amp; Security &rsaquo; &ldquo;Open Anyway&rdquo;.</td></tr><tr><td>My data does not appear after a restore</td><td>The restore did not finish, or you signed in before it ended.</td><td>Wait for it to finish, then sign out and in.</td></tr><tr><td>&ldquo;Could not reach the server&rdquo;</td><td>The app's internal component stopped.</td><td>Quit the app completely (&#8984;Q) and reopen it.</td></tr><tr><td>The export will not open in Excel</td><td>Column separator or encoding.</td><td>Open it from inside Excel with &ldquo;Open&rdquo; and choose UTF-8 encoding.</td></tr><tr><td>A backup shows &ldquo;corrupt&rdquo;</td><td>The file failed its integrity check.</td><td>Use another backup. Do not delete the corrupt one before you have a healthy copy.</td></tr></tbody></table>
+<h3>Before you contact support</h3>
+<ul class="check"><li>Restart the app once.</li><li>Confirm the version number (Chapter 20).</li><li>Keep a recent backup.</li><li>Write down what you did, in order, and exactly what appeared.</li></ul>
+<div class="box note"><div class="bt">Searching the run logs</div>The file <code>logs/backend.log</code> inside the data folder records the internal engine's run. A <code>database reachable</code> line means the database is intact and being read &mdash; which is the first thing to check on any fault.</div>
+</section>
+<section class="chap">
+<header><div class="num">Chapter 20</div><h2>Version information</h2><div class="sub">What you are holding now</div></header>
+<dl class="plain"><dt>Version</dt><dd>1.0.0</dd><dt>Build date</dt><dd>December 2026</dd><dt>Build source</dt><dd>d0bf328</dd><dt>Platforms</dt><dd>macOS x64 &middot; Windows x64</dd><dt>Languages</dt><dd>Arabic and English</dd></dl>
+<p>Every distribution file carries a digital fingerprint (SHA-256) that lets you verify it has not changed since it was built. The fingerprints are recorded in the release manifest that ships with the certified build.</p>
+<div class="box note"><div class="bt">The scope of this manual</div>This manual covers the features present in version 1.0.0 only. Any screen or option you see that is not here may belong to a newer build &mdash; check your version number first.</div>
+</section>
+<section class="chap">
+<header><div class="num">Appendix A</div><h2>Appendix: screens and their fields</h2><div class="sub">A quick reference to every screen and what is in it</div></header>
+<p>Version 1.0.0 contains 36 working screens arranged in nine groups. This appendix lists them with their main fields as they appear on the create screen.</p>
+<div class="apx">
+<h3>Sales</h3>
+<table class="tight"><thead><tr><th>Screen</th><th>Main fields on the create screen</th></tr></thead><tbody>
+<tr><td><strong>Sales invoices</strong> <span class="small">&mdash; Issue and follow up tax invoices sent to customers.</span></td><td>Invoice no., Date, Due date, Total, Customer, VAT</td></tr>
+<tr><td><strong>Points of sale</strong> <span class="small">&mdash; Point-of-sale terminals linked to warehouses.</span></td><td>Terminal name, Linked on, Warehouse, Branch</td></tr>
+<tr><td><strong>Price lists</strong> <span class="small">&mdash; Ready price lists applied to customers or products.</span></td><td>List no., List name, List value, Created, Items</td></tr>
+<tr><td><strong>Quotations</strong> <span class="small">&mdash; Customer quotations that can be turned into an invoice.</span></td><td>Quote no., Date, Valid until, Total, Customer</td></tr>
+<tr><td><strong>Sales returns</strong> <span class="small">&mdash; Credit notes issued when a customer returns goods.</span></td><td>Return no., Date, Amount, Customer, Reason</td></tr>
+<tr><td><strong>Shifts</strong> <span class="small">&mdash; Cashier shifts and closing amounts.</span></td><td>Shift no., Date, Opening, Closing, Cashier</td></tr>
+</tbody></table>
+<h3>Purchases</h3>
+<table class="tight"><thead><tr><th>Screen</th><th>Main fields on the create screen</th></tr></thead><tbody>
+<tr><td><strong>Purchase orders</strong> <span class="small">&mdash; Purchase orders sent to a supplier before delivery.</span></td><td>Order no., Date, Amount, Supplier</td></tr>
+<tr><td><strong>Purchase invoices</strong> <span class="small">&mdash; Supplier invoices recorded for the business.</span></td><td>Invoice no., Date, Due date, Total, Supplier</td></tr>
+</tbody></table>
+<h3>Products & stock</h3>
+<table class="tight"><thead><tr><th>Screen</th><th>Main fields on the create screen</th></tr></thead><tbody>
+<tr><td><strong>Stock counts</strong> <span class="small">&mdash; Counts that record book versus physical quantity.</span></td><td>Count no., Date, Warehouse, Difference</td></tr>
+<tr><td><strong>Units of measure</strong> <span class="small">&mdash; Units such as piece, box or kilogram.</span></td><td>Unit, Short name, Ratio</td></tr>
+<tr><td><strong>Product categories</strong> <span class="small">&mdash; Categories used to organise the product catalogue.</span></td><td>Category, Parent, Products</td></tr>
+<tr><td><strong>Products</strong> <span class="small">&mdash; Catalogue of goods and services with prices and tax.</span></td><td>SKU, Price, Product, Category, In stock</td></tr>
+<tr><td><strong>Stock transfers</strong> <span class="small">&mdash; Moving quantities from one warehouse to another.</span></td><td>Transfer no., Date, From, To, Quantity</td></tr>
+<tr><td><strong>Warehouses</strong> <span class="small">&mdash; Storage locations and their balances.</span></td><td>Warehouse, Branch, City, Total quantity</td></tr>
+</tbody></table>
+<h3>Customers & suppliers</h3>
+<table class="tight"><thead><tr><th>Screen</th><th>Main fields on the create screen</th></tr></thead><tbody>
+<tr><td><strong>Customers</strong> <span class="small">&mdash; Customer records and their balances.</span></td><td>Customer, Balance, Mobile, Email, City</td></tr>
+<tr><td><strong>Suppliers</strong> <span class="small">&mdash; Supplier records and what is owed to them.</span></td><td>Supplier, Balance, Mobile, Email, City</td></tr>
+</tbody></table>
+<h3>Accounting</h3>
+<table class="tight"><thead><tr><th>Screen</th><th>Main fields on the create screen</th></tr></thead><tbody>
+<tr><td><strong>Journal entries</strong> <span class="small">&mdash; Balanced debit and credit entries.</span></td><td>Entry no., Date, Description, Debit, Credit</td></tr>
+<tr><td><strong>Chart of accounts</strong> <span class="small">&mdash; The account tree every entry is posted to.</span></td><td>Account no., Account, Balance, Type</td></tr>
+<tr><td><strong>Daily restrictions</strong> <span class="small">&mdash; Daily entries linked to expenses and accruals.</span></td><td>No., Date, Amount, Account</td></tr>
+<tr><td><strong>Receipt vouchers</strong> <span class="small">&mdash; Cash received from customers.</span></td><td>Voucher no., Date, Amount, Customer, Method</td></tr>
+</tbody></table>
+<h3>Human resources</h3>
+<table class="tight"><thead><tr><th>Screen</th><th>Main fields on the create screen</th></tr></thead><tbody>
+<tr><td><strong>Announcements</strong> <span class="small">&mdash; Internal announcements for staff.</span></td><td>Title, Published, Branch</td></tr>
+<tr><td><strong>Attendance</strong> <span class="small">&mdash; Daily clock-in and clock-out records.</span></td><td>Date, Check in, Check out, Employee, Late (min)</td></tr>
+<tr><td><strong>Holidays</strong> <span class="small">&mdash; Official holidays on the calendar.</span></td><td>Holiday, From, To, Days</td></tr>
+<tr><td><strong>Leave management</strong> <span class="small">&mdash; Leave requests and their approvals.</span></td><td>From, To, Employee, Leave type, Days</td></tr>
+<tr><td><strong>Payroll</strong> <span class="small">&mdash; Monthly payslip per employee.</span></td><td>Month, Salary, Deductions, Net, Employee</td></tr>
+<tr><td><strong>Employees</strong> <span class="small">&mdash; Employee records and base salaries.</span></td><td>Employee, Salary, Job title, Branch, Mobile</td></tr>
+</tbody></table>
+<h3>Payments</h3>
+<table class="tight"><thead><tr><th>Screen</th><th>Main fields on the create screen</th></tr></thead><tbody>
+<tr><td><strong>Payment links</strong> <span class="small">&mdash; Payment links sent to a customer.</span></td><td>Description, Amount, Link, Created</td></tr>
+<tr><td><strong>Transactions</strong> <span class="small">&mdash; Every incoming payment.</span></td><td>Reference, Date, Amount, Customer, Method</td></tr>
+<tr><td><strong>Wallet</strong> <span class="small">&mdash; Wallet movements and top-ups.</span></td><td>Transaction no., Date, Description, In, Out</td></tr>
+<tr><td><strong>Payouts</strong> <span class="small">&mdash; Transfers of the business balance to its bank.</span></td><td>Payout no., Date, Amount, Bank account</td></tr>
+</tbody></table>
+<h3>Settings</h3>
+<table class="tight"><thead><tr><th>Screen</th><th>Main fields on the create screen</th></tr></thead><tbody>
+<tr><td><strong>Payment methods</strong> <span class="small">&mdash; Payment methods offered to customers.</span></td><td>Name, Type</td></tr>
+<tr><td><strong>Branches</strong> <span class="small">&mdash; The business branches and addresses.</span></td><td>Branch, City, Phone, Manager</td></tr>
+<tr><td><strong>Document numbering</strong> <span class="small">&mdash; Prefix and counter for each document type.</span></td><td>Document type, Prefix, Next number</td></tr>
+<tr><td><strong>Taxes</strong> <span class="small">&mdash; Tax rates applied to invoices.</span></td><td>Tax name, Rate, Account</td></tr>
+<tr><td><strong>Roles & permissions</strong> <span class="small">&mdash; Permission sets granted to users.</span></td><td>Role, Description, Users</td></tr>
+<tr><td><strong>User types</strong> <span class="small">&mdash; How users are classified inside the business.</span></td><td>Type, Description, Users</td></tr>
+</tbody></table>
+</div>
+<div class="end">Daftar 2 &mdash; User Manual &middot; Version 1.0.0</div>
+</section>
+</div></body></html>

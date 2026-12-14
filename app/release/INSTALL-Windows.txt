@@ -1,0 +1,32 @@
+دفتر 2 | Daftar 2 — Windows
+
+1) فُكّ ضغط الملف Daftar2-1.0.0-windows-x64.zip في مجلد واحد.
+2) افتح المجلد "Daftar 2-win32-x64".
+3) شغّل "Daftar 2.exe" بالنقر المزدوج.
+
+لا يحتاج البرنامج تثبيتاً، ولا يحتاج PostgreSQL ولا أي خدمة قاعدة بيانات.
+كل البيانات (الفواتير، الحسابات، المستخدمون، الجلسات) تُحفظ في قاعدة SQLite
+داخل مساحة بيانات التطبيق على نفس الجهاز:
+  %APPDATA%\Daftar 2\data\daftar2.sqlite
+
+احتفظ بالمجلد كاملاً مع الملفات المجاورة لـ Daftar 2.exe؛ فهي جزء من البرنامج.
+
+إذا ظهر تحذير SmartScreen: اختر "More info" ثم "Run anyway" (النسخة غير موقّعة رقمياً).
+
+────────────────────────────────────────────────────────────
+Daftar 2 — Windows
+
+1) Unzip Daftar2-1.0.0-windows-x64.zip into one folder.
+2) Open the folder "Daftar 2-win32-x64".
+3) Double-click "Daftar 2.exe".
+
+No installation, no PostgreSQL, no database service of any kind.
+All records (invoices, accounts, users, sessions) live in a SQLite file
+inside the app's data area on the same PC:
+  %APPDATA%\Daftar 2\data\daftar2.sqlite
+
+Keep the whole folder together — the files beside Daftar 2.exe are part of
+the program.
+
+If SmartScreen appears: "More info" → "Run anyway" (the build is not
+code-signed).

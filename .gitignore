@@ -24,3 +24,7 @@ build-activity.log
 # Packaging staging and the DB lab working copy (generated, hundreds of MB).
 app/build/
 database-lab/
+
+# Python bytecode caches (manual build helpers).
+__pycache__/
+*.pyc
