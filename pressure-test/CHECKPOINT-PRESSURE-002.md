@@ -152,9 +152,15 @@ Regression after Phase C repairs — all 13 app-auth suites green: e2e 49, funct
 - sustained benchmark: `pressure-test/bench-sustained.mjs` written — 40 users / 5 companies / 60 min / 400 ops-min paced, real logins, persistent 30 s progress log + 2 min checkpoint, SQLite + trial-balance reconciliation.
 - sustained benchmark FULL RUN: PASS — 24,000/24,000 ops, 0 refused, 0 unexpected, 0 transport, 0 SQLite busy; p50 16.3 ms / p95 169.7 ms / p99 256.8 ms / max 3.49 s; CPU avg 16.0% peak 85.9%; RSS avg 206 MB peak 265 MB; 7,341 invoices + 1,946 receipts + 1,128 purchases + 711 customers acked, 0 missing; 0 duplicate postings; integrity ok, FK 0; post-run reconciliation all 5 companies balanced (results/bench-reconcile-verify-2026-12-15T12-26-18-765Z.json).
 
-## Release — pending user consent
+## Release 1.0.1 — COMPLETE (2026-12-16, user GO received)
 
-- Accepted release d0bf328 preserved at app/release/previous/2026-12-15-d0bf328/ (macOS zip 71b51d2a…, Windows zip c19d2e6a…, Setup a04b5099…).
-- PENDING: git commit of verified changes (approval gate declined; do not retry without consent).
-- PENDING: sequential rebuild of macOS + Windows packages, content/hash verification, manifest update.
-- PENDING: single consolidated certification report. Windows runtime certification stays PENDING.
+- Version 1.0.1 in the 4 package.json files, installer-win.nsi APPVER and both lockfiles; packaged trees confirmed 1.0.1.
+- Committed: `d53ce1a` fix(persistence): single-writer DB ownership, non-destructive checkpoints, strict invoice line validation (v1.0.1); `4f056c6` test(release): packaged-runtime smoke test for v1.0.1. Working tree clean.
+- Previous accepted release d0bf328 preserved at app/release/previous/2026-12-15-d0bf328/ (macOS zip 71b51d2a…, Windows zip c19d2e6a…, Setup a04b5099…); pre-change backup backups/pressure-002-20261215-131524/ (116 MB) untouched.
+- Built sequentially and verified: `Daftar2-1.0.1-macOS-x64.zip` 117,338,977 B sha256 fdf69c16…; `Daftar2-1.0.1-windows-x64.zip` 123,853,465 B sha256 874a1584…; `Daftar2-Setup-x64.exe` 84,569,545 B sha256 344b7a32….
+- app.asar sha256 ca51d173… byte-identical across macOS app, Windows portable and installer payload; dist 170/170 + app-auth/src 31/31 + desktop scripts byte-identical to source; unzip -tq clean; NSIS archive valid.
+- Packaged-runtime smoke (macOS 1.0.1): results/packaged-smoke-2026-12-16T07-26-10-125Z.json — ok:true, 23/23 checks (registration, posting, DB ownership refusal, WAL untouched, SIGTERM release, SQLite commit/journal/post record, restart, API + SQLite persistence, trial balance).
+- Manifests: app/release/RELEASE-MANIFEST-1.0.1-4f056c6.json/.md. Consolidated report: app/release/CERTIFICATION-REPORT-1.0.1.md.
+- Limitations documented: physical Windows runtime certification pending; direct external SQLite access while Daftar owns the DB unsupported; trial-balance generation can exceed request timeout under heavy load (bench in-run company 0, 20 s timeout, post-run 90 s balanced); max-load ramp saturation above 16 workers.
+- Cleanup: asar-101 / nsis-101 scratch, daftar-pkg-smoke temp profiles and the manifest generator removed; no build/server/bench processes running. Evidence JSONs/logs preserved.
+- Open: physical Windows runtime certification (needs a Windows machine). No further work pending on macOS.

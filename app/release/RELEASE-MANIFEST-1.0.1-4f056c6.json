@@ -1,0 +1,159 @@
+{
+  "release": "1.0.1",
+  "family": "durability-and-reliability",
+  "generated": "2026-12-16 10:43:36 +03:00",
+  "source": {
+    "commit": "4f056c6d8f006124dbad0eed7e4100d2c8d25596",
+    "commitMessage": "test(release): packaged-runtime smoke test for v1.0.1 (registration, posting, ownership, restart, persistence)",
+    "commitDate": "2026-12-16 10:27:24 +0300",
+    "workingTreeClean": true,
+    "releaseCommits": [
+      {
+        "sha": "d53ce1a03dfc33300791016d241ac7cdaebd1a94",
+        "subject": "fix(persistence): single-writer DB ownership, non-destructive checkpoints, strict invoice line validation (v1.0.1)"
+      },
+      {
+        "sha": "4f056c6d8f006124dbad0eed7e4100d2c8d25596",
+        "subject": "test(release): packaged-runtime smoke test for v1.0.1 (registration, posting, ownership, restart, persistence)"
+      }
+    ],
+    "previousAcceptedRelease": "d0bf328b1c2643f12e0a7512e8f9fdfd90562c00"
+  },
+  "versionMetadata": {
+    "files": [
+      "app/package.json",
+      "app/desktop/package.json",
+      "app-auth/package.json",
+      "app/scripts/installer-win.nsi (APPVER)",
+      "app/package-lock.json",
+      "app/desktop/package-lock.json"
+    ],
+    "consistent": true,
+    "expected": "1.0.1"
+  },
+  "artifacts": [
+    {
+      "file": "Daftar2-1.0.1-macOS-x64.zip",
+      "platform": "macOS x64",
+      "kind": "portable zip",
+      "path": "/Users/tariqalagha/Documents/Craft Anything/Daftar-2/app/release/Daftar2-1.0.1-macOS-x64.zip",
+      "bytes": 117338977,
+      "sha256": "fdf69c1615a023d1744848b47816cbbfede479ac6ec408cb977b506c539fdb59",
+      "built": "2026-12-16 10:25"
+    },
+    {
+      "file": "Daftar2-1.0.1-windows-x64.zip",
+      "platform": "Windows x64",
+      "kind": "portable zip",
+      "path": "/Users/tariqalagha/Documents/Craft Anything/Daftar-2/app/release/Daftar2-1.0.1-windows-x64.zip",
+      "bytes": 123853465,
+      "sha256": "874a15840a4efa3d0fbea6eb5dc01cefd2e49079ebbe9f15f5e6fdc9d255fdc4",
+      "built": "2026-12-16 10:28"
+    },
+    {
+      "file": "Daftar2-Setup-x64.exe",
+      "platform": "Windows x64",
+      "kind": "NSIS installer",
+      "path": "/Users/tariqalagha/Documents/Craft Anything/Daftar-2/app/release/Daftar2-Setup-x64.exe",
+      "bytes": 84569545,
+      "sha256": "344b7a32a6848ec2a8fa4f963635a18ccef1e2bf5ecc68b7fc25b173d6acfb69",
+      "built": "2026-12-16 10:37"
+    }
+  ],
+  "preservedPreviousRelease": {
+    "directory": "previous/2026-12-15-d0bf328/",
+    "commit": "d0bf328b1c2643f12e0a7512e8f9fdfd90562c00",
+    "files": [
+      {
+        "file": "Daftar2-1.0.0-macOS-x64.zip",
+        "bytes": 117336287,
+        "sha256": "71b51d2a3605f1dc3ddb62ebb60f2ba61f9d017fe0c870759945cc905b8cc9ab"
+      },
+      {
+        "file": "Daftar2-1.0.0-windows-x64.zip",
+        "bytes": 123850784,
+        "sha256": "c19d2e6a2833e990ac48cf9aaeae612362ae5746e26882c6239af89ea9e497cd"
+      },
+      {
+        "file": "Daftar2-Setup-x64.exe",
+        "bytes": 84568250,
+        "sha256": "a04b50992f27feb668738e0617e7242947054b476222f83e6b9f62da7b8c8e70"
+      },
+      {
+        "file": "RELEASE-MANIFEST-1.0.0-d0bf328.json",
+        "bytes": 4137,
+        "sha256": "c23a6c2ade067033fcd36e0c866dd42fe8c7cb6bbad693f0697d48c314ef365b"
+      },
+      {
+        "file": "RELEASE-MANIFEST-1.0.0-d0bf328.md",
+        "bytes": 3189,
+        "sha256": "3a870a407b07730e2e6de801f57cdd4964575302b2b65e0279216dd43236ebd8"
+      }
+    ],
+    "backup": "backups/pressure-002-20261215-131524/ (accepted-release-source-before.tar.gz + README.txt, ~116 MB, gitignored)"
+  },
+  "verification": {
+    "appAsarSha256": "ca51d173a00e7084cddb33f660b6395ec1e90dc414d5e408ada31301c00124a9",
+    "appAsarIdenticalAcross": [
+      "macOS app (Contents/Resources/app.asar)",
+      "Windows portable (resources/app.asar)",
+      "Windows installer payload (resources/app.asar)"
+    ],
+    "appAsarEntries": 333,
+    "appAuthSrcFiles": 31,
+    "appAuthSrcMatchesRepo": true,
+    "rendererBundle": {
+      "file": "dist/assets/index-CTJT5Sh6.js",
+      "sha256": "4fd08f9fbef269cefd264ff3a39411a7d090629d428743dc8ce148eb2e982b53",
+      "bytes": 346196,
+      "identicalToSourceBuild": true
+    },
+    "desktopScriptsMatchRepo": [
+      "main.cjs",
+      "preload.cjs",
+      "backend.cjs",
+      "test-backend.cjs",
+      "package.json"
+    ],
+    "zipIntegrity": "unzip -tq clean (0 errors) for both portable zips",
+    "installer": {
+      "format": "NSIS-3 (7z lists archive)",
+      "appAsarMatchesPortable": true
+    },
+    "packagedVersionStrings": "1.0.1 in every packaged package.json and installer"
+  },
+  "packagedRuntimeSmoke": {
+    "resultFile": "pressure-test/results/packaged-smoke-2026-12-16T07-26-10-125Z.json",
+    "ok": true,
+    "app": "/Users/tariqalagha/Documents/Craft Anything/Daftar-2/app/release/Daftar 2-darwin-x64/Daftar 2.app",
+    "checksTotal": 23,
+    "checksPassed": 23,
+    "checksFailed": 0,
+    "covered": "packaged Electron runtime (ELECTRON_RUN_AS_NODE): registration, login, invoice posting with lines, trial balance, single-writer DB ownership refusal of a second process, graceful shutdown/restart, persistence read back from SQLite"
+  },
+  "certification": {
+    "phaseC": {
+      "result": "pressure-test/results/phase-c-2026-12-15T12-07-34-830Z.json",
+      "total": 65,
+      "passed": 65,
+      "failed": 0
+    },
+    "phaseD": {
+      "baseline": "pressure-test/results/baseline-2026-12-15T12-09-21-771Z.json",
+      "ramp": "pressure-test/results/ramp-2026-12-15T12-12-43-203Z.json",
+      "isolation": "pressure-test/results/isolation-2026-12-15T12-16-29-452Z.json",
+      "auth": "pressure-test/results/auth-2026-12-15T12-15-39-484Z.json",
+      "recovery": "pressure-test/results/recovery-2026-12-15T12-17-04-156Z.json",
+      "soak": "pressure-test/results/soak-2026-12-15T12-17-20-980Z.json",
+      "sustained": "pressure-test/results/bench-sustained-2026-12-15T12-26-18-765Z.json",
+      "sustainedReconciliation": "pressure-test/results/bench-reconcile-verify-2026-12-15T12-26-18-765Z.json"
+    },
+    "consolidatedReport": "CERTIFICATION-REPORT-1.0.1.md"
+  },
+  "limitations": [
+    "Physical Windows runtime certification remains pending. Windows artifacts are content-verified and hashed only; they have not been launched on a Windows machine.",
+    "Direct external SQLite access while Daftar owns the database is unsupported. The single-writer ownership guard covers Daftar processes only; opening the live database file with an external sqlite3 client can still interfere with WAL state.",
+    "Trial-balance generation can exceed the existing request timeout under heavy load. The sustained benchmark's in-run trial balance for company 0 hit the 20 s client timeout; re-requesting the same database after the run with a 90 s timeout returned balanced reports for all 5 companies.",
+    "Maximum-load ramp testing showed saturation at higher request rates. Ramp steps: 1 worker 78.4 rps, 2 / 84.3, 4 / 93.2, 8 / 91.9, 16 / 98.4, 32 / 93.4 (p95 565 ms, first degraded), 64 / 82.3 (p95 1,190 ms), 128 / 75.5 (p95 2,847 ms, first failing); 0 errors and 2,887/2,887 documents posted across all steps."
+  ]
+}
