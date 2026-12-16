@@ -1,8 +1,9 @@
 // Proves the M01-02 upgrades run against an EXISTING pre-M01-02 database, not
 // only against a fresh one: builds a level-1 data file from the original
-// schema, writes real rows into it, then applies db/migrations/0002 and 0003
-// exactly the way the app does at start-up and checks that
-//   * the level stamp advances 1 -> 3,
+// schema, writes real rows into it, then applies the migrations exactly the way
+// the app does at start-up and checks that
+//   * the level stamp advances from the pre-M01-02 level to the LATEST level
+//     (M01-02's 0002/0003 first, then any later migrations in order),
 //   * every pre-existing row survives byte-for-byte,
 //   * the new columns exist and their defaults backfill existing companies,
 //   * a pre-migration backup was written before any change,
@@ -17,6 +18,12 @@ import Database from 'better-sqlite3';
 import { runMigrations } from '../src/migrate.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// The current migration set may have grown past M01-02 (e.g. 0004 auth002).
+// The guarantees this test proves are that the M01-02 upgrades still apply to
+// an existing pre-M01-02 file in order and that the file ends at the CURRENT
+// latest level, with all later migrations applying on top.
+const MIGRATION_FILES = fs.readdirSync(path.join(root, 'db', 'migrations')).filter((f) => f.endsWith('.sql')).sort();
+const LATEST_LEVEL = Math.max(...MIGRATION_FILES.map((f) => Number(f.slice(0, 4))));
 let pass = 0;
 let fail = 0;
 function ok(cond, label, extra = '') {
@@ -67,8 +74,11 @@ db2.pragma('journal_mode = WAL');
 const res = runMigrations(db2, { file, root, dataDir, log: (m) => logs.push(m) });
 
 ok(res.from === 0 || res.from === 1, `migration started from level ${res.from}`);
-ok(res.to === 3, 'migration reached level 3', JSON.stringify(res));
-ok(res.applied.join(',') === '0002_m01_02.sql,0003_m01_02_account_lifecycle.sql', 'both M01-02 migrations applied in order', JSON.stringify(res.applied));
+ok(res.to === LATEST_LEVEL, `migration reached the latest level ${LATEST_LEVEL}`, JSON.stringify(res));
+ok(res.applied[0] === '0002_m01_02.sql' && res.applied[1] === '0003_m01_02_account_lifecycle.sql'
+  && res.applied.length === MIGRATION_FILES.length
+  && res.applied.every((f, i) => f === MIGRATION_FILES[i]),
+'migrations applied in order starting with the two M01-02 upgrades', JSON.stringify(res.applied));
 ok(typeof res.backup === 'string' && fs.existsSync(res.backup), 'a pre-migration backup file exists', String(res.backup));
 if (res.backup && fs.existsSync(res.backup)) {
   const mode = fs.statSync(res.backup).mode & 0o777;
@@ -103,7 +113,7 @@ ok(db2.pragma('integrity_check', { simple: true }) === 'ok', 'database passes in
 
 // --- 4. a second start does nothing -----------------------------------------
 const again = runMigrations(db2, { file, root, dataDir, log: () => {} });
-ok(again.applied.length === 0 && again.to === 3, 're-running on an up-to-date file applies nothing');
+ok(again.applied.length === 0 && again.to === LATEST_LEVEL, 're-running on an up-to-date file applies nothing', JSON.stringify(again));
 db2.close();
 
 fs.rmSync(dataDir, { recursive: true, force: true });

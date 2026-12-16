@@ -258,6 +258,16 @@ async function saveInvoice(client, companyId, id, data, { legacyId } = {}) {
   }
 
   const lines = Array.isArray(data?.lines) ? data.lines.filter((l) => l && typeof l === 'object') : null;
+  // A payload carrying line detail under any other name (the legacy desktop
+  // "items" array) used to be accepted as a header-only invoice and answered
+  // 200, silently dropping every line. Refuse it instead, and name the field
+  // that is actually stored. Header-only invoices without any line payload
+  // keep working unchanged.
+  if ((!lines || !lines.length) && Array.isArray(data?.items) && data.items.length) {
+    throw new ApiError(422, 'lines_required',
+      `Invoice ${number} sent line detail in "items", which is not stored. Send the line detail in "lines" (qty, price, productId) or omit it for a header-only invoice.`,
+      `أرسلت الفاتورة ${number} تفاصيل السطور في الحقل "items" غير المخزّن. أرسل التفاصيل في "lines" (الكمية، السعر، رقم المنتج) أو احذفها لفاتورة بلا سطور.`);
+  }
   let subtotal = 0n; let vat = 0n; let total = 0n;
   const prepared = [];
   if (lines && lines.length) {

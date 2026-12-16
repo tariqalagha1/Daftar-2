@@ -16,7 +16,7 @@ Unicode true
 !include "FileFunc.nsh"
 
 !ifndef APPVER
-  !define APPVER "1.0.0"
+  !define APPVER "1.0.1"
 !endif
 !ifndef SRCDIR
   !error "SRCDIR is required (folder produced by package-win.mjs)"

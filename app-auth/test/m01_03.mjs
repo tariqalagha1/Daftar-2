@@ -123,7 +123,7 @@ const emailAdmin = `m0103.admin.${stamp}@daftar-test.local`;
 const emailViewer = `m0103.viewer.${stamp}@daftar-test.local`;
 const emailStranger = `m0103.stranger.${stamp}@daftar-test.local`;
 
-const child = spawn(process.execPath, [path.join(root, 'src', 'server.js')], {
+let child = spawn(process.execPath, [path.join(root, 'src', 'server.js')], {
   cwd: root,
   env: {
     ...process.env, PORT: String(PORT), DAFTAR_DB: 'sqlite', DAFTAR_SQLITE_PATH: SQLITE,
@@ -133,8 +133,29 @@ const child = spawn(process.execPath, [path.join(root, 'src', 'server.js')], {
   stdio: ['ignore', 'pipe', 'pipe'],
 });
 const serverLog = [];
-child.stdout.on('data', (d) => serverLog.push(`out ${d}`));
-child.stderr.on('data', (d) => serverLog.push(`err ${d}`));
+const attachLog = (c) => { c.stdout.on('data', (d) => serverLog.push(`out ${d}`)); c.stderr.on('data', (d) => serverLog.push(`err ${d}`)); };
+attachLog(child);
+
+/** Stop the owning server and wait until it has really exited (released DB ownership). */
+async function stopServer() {
+  child.kill('SIGTERM');
+  await new Promise((r) => { if (child.exitCode !== null) r(); else child.once('exit', r); });
+}
+
+/** Boot the server again on the same database and wait for health. */
+async function startServer() {
+  child = spawn(process.execPath, [path.join(root, 'src', 'server.js')], {
+    cwd: root,
+    env: {
+      ...process.env, PORT: String(PORT), DAFTAR_DB: 'sqlite', DAFTAR_SQLITE_PATH: SQLITE,
+      OUTBOX_DIR: OUTBOX, APP_URL: BASE, API_URL: BASE, NODE_ENV: 'test', RATE_LIMIT_SCALE: '10',
+      DAFTAR_BACKUP_SCHEDULER: '0',
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  attachLog(child);
+  return waitForHealth();
+}
 
 const stateCount = async (token) => {
   const r = await api('GET', '/api/state', { token });
@@ -301,14 +322,24 @@ try {
   check('schedule is readable on its own endpoint', schedState.status === 200 && schedState.json?.schedule?.interval_hours === 1, `${schedState.status}`);
 
   /* ---- the scheduler really fires, in-process ------------------------ */
+  // Single-writer ownership: the scheduler is a maintenance routine that opens
+  // the database file itself, so it may only run while no other process owns the
+  // database. In the desktop build it is armed inside the API server process;
+  // here the owning server is stopped, the routine runs, then the server boots
+  // again on the same file.
   process.env.DAFTAR_DB = 'sqlite';
   process.env.DAFTAR_SQLITE_PATH = SQLITE;
+  await stopServer();
   const schedModule = await import(`${root}/src/backupSchedule.js`);
   const due1 = await schedModule.runDueSchedules();
   check('a due schedule produces exactly one snapshot', Boolean(due1?.manifest?.file) && due1.stamped.length === 1,
     JSON.stringify({ file: due1?.manifest?.file, stamped: due1?.stamped?.length }));
   const due2 = await schedModule.runDueSchedules();
   check('an already-run schedule is not run again', due2 === null, JSON.stringify(due2?.manifest?.file));
+  // Release the test process's own handles before the server owns the file again.
+  const dbModule = await import(`${root}/src/db.js`);
+  await dbModule.pool.end();
+  await startServer();
   const schedAfter = await api('GET', `/api/companies/${companyA}/backups/schedule/state`, { token: tokenOwner });
   check('last run is stamped and visible', Boolean(schedAfter.json?.schedule?.last_run), JSON.stringify(schedAfter.json?.schedule));
 

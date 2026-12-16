@@ -1,0 +1,32 @@
+== git ==
+65d0ae99bcc964bfa80cbfcae8b2c2aad4c5e6a5
+65d0ae99bcc964bfa80cbfcae8b2c2aad4c5e6a5 2026-12-14 11:54:26 +0300 docs: add repository README
+dirty files: 1
+?? pressure-test/
+== hardware ==
+ProductName:		macOS
+ProductVersion:		15.7.3
+BuildVersion:		24G419
+Intel(R) Core(TM) i5-3210M CPU @ 2.50GHz
+cores: 4
+ram_bytes: 17179869184
+node: v24.13.1
+== disk ==
+/dev/disk2s1   130Gi   102Gi   7.7Gi    93%    1.8M   81M    2%   /System/Volumes/Data
+== repo size ==
+5.6M	.git
+ 57M	app-auth/node_modules
+613M	app/release
+== release assets ==
+total 636320
+drwxr-xr-x  11 tariqalagha  staff        352 Dec 14 12:09 .
+drwxr-xr-x  14 tariqalagha  staff        448 Dec 14 12:09 ..
+drwx------   6 tariqalagha  staff        192 Dec 13 13:12 Daftar 2-darwin-x64
+-rw-r--r--   1 tariqalagha  staff  117336287 Dec 13 13:13 Daftar2-1.0.0-macOS-x64.zip
+-rw-r--r--   1 tariqalagha  staff  123850784 Dec 13 13:59 Daftar2-1.0.0-windows-x64.zip
+-rw-r--r--   1 tariqalagha  staff   84568250 Dec 13 14:17 Daftar2-Setup-x64.exe
+-rw-r--r--   1 tariqalagha  staff       1592 Dec  7 15:26 INSTALL-Windows.txt
+-rw-r--r--   1 tariqalagha  staff        887 Dec 13 13:12 INSTALL-macOS.txt
+-rw-r--r--   1 tariqalagha  staff       4137 Dec 13 14:19 RELEASE-MANIFEST-1.0.0-d0bf328.json
+-rw-r--r--   1 tariqalagha  staff       3189 Dec 13 14:19 RELEASE-MANIFEST-1.0.0-d0bf328.md
+-rw-r--r--   1 tariqalagha  staff       8981 Dec  7 15:30 SQLITE-CERTIFICATION.md

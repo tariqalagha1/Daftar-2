@@ -47,7 +47,11 @@ function backup(db, file, dataDir, level, log) {
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const dest = path.join(dir, `pre-migration-v${level}-${stamp}.db`);
   try {
-    db.pragma('wal_checkpoint(TRUNCATE)');
+    // FULL, never TRUNCATE: a TRUNCATE checkpoint deletes the -wal file in
+    // this SQLite build, which strands any other process that holds the
+    // database open on a deleted handle. FULL gets the same complete copy
+    // without removing the WAL.
+    db.pragma('wal_checkpoint(FULL)');
   } catch { /* non-fatal: checkpoint only improves the copy */ }
   fs.copyFileSync(file, dest);
   fs.chmodSync(dest, 0o600);

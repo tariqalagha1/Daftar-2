@@ -28,3 +28,8 @@ database-lab/
 # Python bytecode caches (manual build helpers).
 __pycache__/
 *.pyc
+
+# DAFTAR2-PRESSURE-002 generated artifacts (isolated DBs, logs, backups)
+pressure-test/db/
+pressure-test/results/
+backups/

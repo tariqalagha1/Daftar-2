@@ -144,9 +144,9 @@ async function main() {
     data: {
       number: 'INV-1000', date: '2026-12-01', due: '2026-12-31',
       customer: 'شركة النور', customerId: 'cust-1', vat: 15, total: 1150,
-      items: [
-        { product: 'كرسي مكتب', qty: 1, price: 500, total: 500 },
-        { product: 'طاولة اجتماعات', qty: 0.25, price: 2500, total: 625 },
+      lines: [
+        { productId: 'prd-1', description: 'كرسي مكتب', qty: 1, price: 500, vatRate: 15 },
+        { productId: 'prd-2', description: 'طاولة اجتماعات', qty: 0.25, price: 2000, vatRate: 15 },
       ],
     },
   }]);

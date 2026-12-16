@@ -141,7 +141,11 @@ function configureConnection(db) {
   db.pragma('journal_mode = WAL');
   db.pragma('busy_timeout = 10000');
   db.pragma('foreign_keys = ON');
-  db.pragma('synchronous = NORMAL');
+  // FULL: every COMMIT is fsynced before it returns, so an acknowledged
+  // transaction has reached stable storage even across a power cut. The
+  // desktop workload is a handful of writes per second at most; the fsync is
+  // cheap next to losing an invoice.
+  db.pragma('synchronous = FULL');
   db.pragma('temp_store = MEMORY');
   db.pragma('mmap_size = 268435456');
   db.pragma('cache_size = -32000');
@@ -149,7 +153,119 @@ function configureConnection(db) {
   db.function('daftar_tenant', { deterministic: false }, () => pool.tenantOf(db) ?? null);
 }
 
+// ---------------------------------------------------------------------------
+// Single-writer ownership
+// ---------------------------------------------------------------------------
+// Why this exists: in WAL mode SQLite deletes the -wal and -shm files when a
+// closing connection can take an exclusive file lock on the database. An IDLE
+// connection holds no file lock, so a second process that merely opens and
+// closes the database (fixture, script, second window, sqlite3 CLI) unlinks the
+// live server's WAL while the server keeps writing into the unlinked inode —
+// every commit after that vanishes when the process ends. SQLite's locking
+// cannot distinguish "no other connection" from "other connections are idle",
+// so the only sound defence is that exactly ONE process owns the database.
+//
+// The owner records its pid in `<db>.owner`. Any other process that tries to
+// open the same database is refused with code DB_OWNERSHIP instead of being
+// allowed to close it and destroy the owner's WAL. Maintenance that must touch
+// the file (migrate, backup, restore) runs inside the owning server; scripts
+// must go through the API or stop the server first. A lock whose pid is dead is
+// stale and is taken over.
+let ownership = null;
+
+function ownershipPath() { return `${pool.file}.owner`; }
+
+function releaseOwnership() {
+  if (!ownership || ownership.pid !== process.pid) return;
+  try {
+    const cur = JSON.parse(fs.readFileSync(ownershipPath(), 'utf8'));
+    if (cur.pid === process.pid) fs.unlinkSync(ownershipPath());
+  } catch { /* already gone */ }
+  ownership = null;
+}
+
+function readOwner() {
+  try { return JSON.parse(fs.readFileSync(ownershipPath(), 'utf8')); } catch { return null; }
+}
+
+// Atomic lock creation: the pid is written to a private temp file first and
+// only then hard-linked into place. link() fails with EEXIST if another
+// process won, and no reader can ever observe a half-written owner file — the
+// earlier open('wx')+write window let two starters both believe they owned the
+// database (and the loser then unlinked the winner's live WAL).
+function tryCreateOwner() {
+  const tmp = `${ownershipPath()}.${process.pid}.${Math.random().toString(36).slice(2)}`;
+  const body = JSON.stringify({
+    pid: process.pid, startedAt: new Date().toISOString(), script: process.argv[1] || 'node',
+  });
+  fs.writeFileSync(tmp, body, { mode: 0o600 });
+  try {
+    fs.linkSync(tmp, ownershipPath());
+    return true;
+  } catch (err) {
+    if (err.code === 'EEXIST') return false;
+    throw err;
+  } finally {
+    try { fs.unlinkSync(tmp); } catch { /* ignore */ }
+  }
+}
+
+function acquireOwnership() {
+  if (ownership && ownership.pid === process.pid) return;
+  fs.mkdirSync(path.dirname(pool.file), { recursive: true });
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    if (tryCreateOwner()) {
+      ownership = { pid: process.pid };
+      process.once('exit', releaseOwnership);
+      return;
+    }
+    let info = readOwner();
+    if (!info || !Number(info.pid)) {
+      // Owner file exists but its content is not yet readable. Do not treat
+      // this as stale: another process is mid-creation or has just died with
+      // an empty file. Re-read briefly, then refuse conservatively.
+      for (let i = 0; i < 4 && !(info && Number(info.pid)); i += 1) {
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
+        info = readOwner();
+      }
+      if (!info || !Number(info.pid)) {
+        const e = new Error(
+          `database ${pool.file} has an unreadable owner lock; refusing to open it — ` +
+            'if no Daftar process is running, remove the .owner file and retry',
+        );
+        e.code = 'DB_OWNERSHIP';
+        throw e;
+      }
+    }
+    const pid = Number(info.pid) || 0;
+    let alive = false;
+    if (pid > 0) {
+      try { process.kill(pid, 0); alive = true; } catch (e) { alive = e.code === 'EPERM'; }
+    }
+    if (alive && pid !== process.pid) {
+      const e = new Error(
+        `database ${pool.file} is owned by process ${pid} (${info.script || 'unknown'}); ` +
+        'only the owning API server may open it — use the API, or stop the server first',
+      );
+      e.code = 'DB_OWNERSHIP';
+      e.ownerPid = pid;
+      throw e;
+    }
+    if (alive && pid === process.pid) { ownership = { pid: process.pid }; return; }
+    // Stale owner (dead pid): remove it, but only if it is still the same
+    // dead owner we inspected — a live process may have replaced it meanwhile.
+    const again = readOwner();
+    if (again && Number(again.pid) === pid) {
+      try { fs.unlinkSync(ownershipPath()); } catch { /* raced */ }
+    }
+  }
+  const e = new Error(`could not acquire database ownership for ${pool.file}`);
+  e.code = 'DB_OWNERSHIP';
+  throw e;
+}
+
 function openConnection() {
+  acquireOwnership();
   fs.mkdirSync(path.dirname(pool.file), { recursive: true });
   const db = new Database(pool.file);
   db.__tenant = null;
@@ -229,6 +345,7 @@ pool.end = async () => {
   pool.closed = true;
   for (const db of pool.all) { try { db.close(); } catch { /* noop */ } }
   pool.all = []; pool.idle = [];
+  releaseOwnership();
 };
 pool.on = () => pool;
 
@@ -288,6 +405,20 @@ export async function withTransaction(fn, companyId = null) {
     const client = new TxClient(db);
     const out = await txStorage.run(client, () => fn(client));
     db.exec('COMMIT');
+    // Materialise the commit into the main database file before the caller
+    // can return HTTP 200. The -wal is a separate file: another process
+    // closing its own connection (a maintenance script, a second window, the
+    // test fixture) can delete it while this process still writes through the
+    // old handle, and anything that lived only in that deleted file vanishes
+    // on the next crash. A PASSIVE checkpoint copies every committed frame it
+    // can into the database file itself and NEVER waits for locks: with a busy
+    // reader it returns at once (FULL/PASSIVE difference is only blocking) and
+    // the commit is still durable in the WAL, because synchronous=FULL has
+    // already fsynced it. FULL here would stall the HTTP response for the
+    // whole busy_timeout (measured 16.7 s) whenever a reader is open.
+    try {
+      db.pragma('wal_checkpoint(PASSIVE)');
+    } catch { /* busy reader: commit is durable in the WAL */ }
     return out;
   } catch (err) {
     try { db.exec('ROLLBACK'); } catch { /* transaction already gone */ }
@@ -305,7 +436,11 @@ export async function migrate() {
     db.exec(fs.readFileSync(path.join(config.root, 'db', 'arch-c.sql'), 'utf8'));
     const functionalPath = path.join(config.root, 'db', 'functional.sql');
     if (fs.existsSync(functionalPath)) db.exec(fs.readFileSync(functionalPath, 'utf8'));
-    db.pragma('wal_checkpoint(TRUNCATE)');
+    // Never TRUNCATE here: in this SQLite build a TRUNCATE checkpoint deletes
+    // the -wal file, and any other process holding the database open would
+    // keep writing to the deleted file. FULL moves the frames into the main
+    // database file and leaves the -wal in place.
+    db.pragma('wal_checkpoint(FULL)');
     const row = db.prepare("SELECT value FROM schema_meta WHERE key='schema_version'").get();
     const level = db.prepare("SELECT value FROM schema_meta WHERE key='migration_level'").get();
     return {
